@@ -143,5 +143,5 @@ export function createAppearance({getPreferences,savePreferences,openModal,close
     });update();
   }
   apply();
-  return {apply,setPhase,setGround,open,laugh,tickLaugh,react,resetReaction,get laughing(){return laughStart!==null;},get value(){return current();}};
+  return {apply,characterPreview,setPhase,setGround,open,laugh,tickLaugh,react,resetReaction,get laughing(){return laughStart!==null;},get value(){return current();}};
 }

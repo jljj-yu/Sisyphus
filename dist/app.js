@@ -25,6 +25,13 @@ import {strideTurn,addPush,releasePush,fallingStone} from './stone-motion.js';
 import {sampleFallTiming} from './fall-timing.js';
 import {normalizeAutomationPreferences,runAutoTraining} from './automation.js';
 
+import {startTrialUI} from './trial-ui.js';
+
+// A separate entry point keeps run combat, clocks and unlocks out of the desktop save.
+const webClient=!window.webkit?.messageHandlers?.sisyphus;
+if(webClient&&new URLSearchParams(location.search).get('trial')==='1')startTrialUI();
+else startIdle();
+function startIdle(){
 const $ = id => document.getElementById(id);
 const icon = name => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const tutorialPreview = new URLSearchParams(location.search).get('tutorial') === '1';
@@ -33,6 +40,13 @@ const PREF_KEY = 'sisyphus.preferences.v1';
 let storageOK = true;
 function readLocal(key) { try { return localStorage.getItem(key); } catch { storageOK = false; return null; } }
 const rawSaved=readLocal(SAVE_KEY);
+if(webClient&&!tutorialPreview){
+  const launch=$('trial-launch');
+  launch.hidden=false;
+  const url=new URL(location.href);
+  url.searchParams.set('trial','1');
+  launch.href=url.href;
+}
 let migratedSave=false;try{migratedSave=[1,2,3].includes(JSON.parse(rawSaved)?.version);}catch{}
 let saved = loadState(rawSaved, Date.now());
 let state = saved.state;
@@ -285,7 +299,7 @@ $('atlas').addEventListener('click',openAtlas);
 
 function settings() {
   const features=getFeatures(state);
-  openModal(`<span class="eyebrow">MAKE YOURSELF AT HOME</span><h2>按自己的节奏。</h2>${features.eternal?`<div class="setting-row"><span>自动轮回<small>抵达 98% 时自动领取星火，继续下一座山。<br>关闭后，会在峰顶等待你确认。</small></span><input type="checkbox" id="setting-auto" ${state.autoAscend?'checked':''} aria-label="自动轮回"></div>`:""}<div class="setting-row"><span>减少动态效果<small>停止人物步行动画，减少界面过渡。</small></span><input type="checkbox" id="setting-motion" ${preferences.reducedMotion?'checked':''} aria-label="减少动态效果"></div><div class="setting-row"><span>轻柔环境音<small>合成音色，不使用外部音乐素材。</small></span><input type="checkbox" id="setting-sound" ${soundEnabled?'checked':''} aria-label="轻柔环境音"></div><div class="setting-actions"><button class="secondary" id="settings-appearance">更换角色与巨石</button>${features.auto?'<button class="secondary" id="settings-pet">进入桌宠模式 ↗</button>':''}${cragsOpen(state)?'<button class="secondary" id="settings-crags">山怪志 · '+(state.crags.enabled?'打怪中':'已关闭')+'</button>':''}</div><h3>保存这一段旅程</h3><p>${tutorialPreview?'这里是独立的新手体验存档，主旅程不会被覆盖。':'当前进度保存在这个浏览器中。导出存档后，可以在另一台设备继续旅程。'}</p><div class="setting-actions"><button class="secondary" id="export-save">导出存档</button><button class="secondary" id="import-save">导入存档</button><button class="danger" id="reset-save">重新开始</button></div><div class="setting-actions"><a class="secondary" href="${tutorialPreview?location.pathname:location.pathname+'?tutorial=1'}">${tutorialPreview?'返回主旅程':'体验新开局（保留原存档）'}</a></div><input id="import-file" type="file" accept="application/json,.json" hidden><p class="modal-subtitle" style="margin-top:16px">永恒之坡 · 原型 v0.9.7${features.auto?' · 离线收益上限 8 小时':''}</p>`);
+  openModal(`<span class="eyebrow">MAKE YOURSELF AT HOME</span><h2>按自己的节奏。</h2>${features.eternal?`<div class="setting-row"><span>自动轮回<small>抵达 98% 时自动领取星火，继续下一座山。<br>关闭后，会在峰顶等待你确认。</small></span><input type="checkbox" id="setting-auto" ${state.autoAscend?'checked':''} aria-label="自动轮回"></div>`:""}<div class="setting-row"><span>减少动态效果<small>停止人物步行动画，减少界面过渡。</small></span><input type="checkbox" id="setting-motion" ${preferences.reducedMotion?'checked':''} aria-label="减少动态效果"></div><div class="setting-row"><span>轻柔环境音<small>合成音色，不使用外部音乐素材。</small></span><input type="checkbox" id="setting-sound" ${soundEnabled?'checked':''} aria-label="轻柔环境音"></div><div class="setting-actions"><button class="secondary" id="settings-appearance">更换角色与巨石</button>${features.auto?'<button class="secondary" id="settings-pet">进入桌宠模式 ↗</button>':''}${cragsOpen(state)?'<button class="secondary" id="settings-crags">山怪志 · '+(state.crags.enabled?'打怪中':'已关闭')+'</button>':''}</div><h3>保存这一段旅程</h3><p>${tutorialPreview?'这里是独立的新手体验存档，主旅程不会被覆盖。':'当前进度保存在这个浏览器中。导出存档后，可以在另一台设备继续旅程。'}</p><div class="setting-actions"><button class="secondary" id="export-save">导出存档</button><button class="secondary" id="import-save">导入存档</button><button class="danger" id="reset-save">重新开始</button></div><div class="setting-actions"><a class="secondary" href="${tutorialPreview?location.pathname:location.pathname+'?tutorial=1'}">${tutorialPreview?'返回主旅程':'体验新开局（保留原存档）'}</a></div><input id="import-file" type="file" accept="application/json,.json" hidden><p class="modal-subtitle" style="margin-top:16px">永恒之坡 · 原型 v0.10.0${features.auto?' · 离线收益上限 8 小时':''}</p>`);
   $('settings-appearance')?.addEventListener('click',()=>appearance.open());
   $('settings-pet')?.addEventListener('click',()=>pet.enter());
   $('settings-crags')?.addEventListener('click',hunt.journal);
@@ -323,7 +337,7 @@ function showOffline(offline) {
     return;
   }
   const features=getFeatures(state);
-  const finds=[offline.cragKills?`<span>击败山怪 <b>${fmt(offline.cragKills)}</b></span><span>首领碎片 <b>${fmt(offline.cragFragments)}</b></span>`:'',features.gear?`<span>沿途装备 <b>${fmt(offline.gearCount||0)}</b></span>`:'',features.gods?`<span>神明奇遇 <b>${fmt(offline.encounters||0)}</b></span><span>完成试炼 <b>${fmt(offline.questsReady||0)}</b></span>`:''].join('');
+  const finds=[offline.cragKills?`<span>击败山怪 <b>${fmt(offline.cragKills)}</b></span><span>精英碎片 <b>${fmt(offline.cragFragments)}</b></span>`:'',features.gear?`<span>沿途装备 <b>${fmt(offline.gearCount||0)}</b></span>`:'',features.gods?`<span>神明奇遇 <b>${fmt(offline.encounters||0)}</b></span><span>完成试炼 <b>${fmt(offline.questsReady||0)}</b></span>`:''].join('');
   openModal(`<span class="eyebrow">WELCOME BACK, TRAVELER</span><h2>你离开时，脚步未停。</h2><p>为你结算了 ${fmt(seconds/60)} 分钟的离线旅程。</p><div class="welcome-gain">${compact(offline.work??offline.height??0)} <small>步 · 累计推进</small></div><p>${features.training?`当前毅力 ${compact(state.power)}`:''}${features.eternal?` · 当前星火 ${fmt(state.sparks)}`:''}<br>${getMountain(state).name}</p>${finds?`<div class="offline-finds">${finds}</div>`:''}<p class="modal-subtitle">离线结算最多 8 小时。${features.gods?'已完成的试炼需要在「奇遇」中领取。':''}</p><button class="primary" id="offline-continue">回来，继续向上</button>`);
   $('offline-continue').addEventListener('click',()=>$('modal').close());
 }
@@ -408,3 +422,5 @@ window.addEventListener('sisyphus-native-tick',()=>{if(backgroundRunning()&&Date
 
 renderCards();updateUI();showOffline(saved.offline);if(!storageOK)$('save-status').textContent='浏览器存储不可用，请在设置中导出进度';document.documentElement.dataset.gameReady='true';requestAnimationFrame(frame);
 if(migratedSave)setTimeout(()=>toast('已升级至 v0.4，你的进度与已获得的能力已保留。'),1200);
+
+}

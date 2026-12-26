@@ -48,14 +48,14 @@ body.native-pet .pet-shell{max-width:min(408px,118vh)}
 .pet-name{font-family:var(--art-font,'Songti SC',serif);font-size:26px;line-height:1.1;letter-spacing:.075em;margin:0;color:#fff5dc}
 .pet-chapter{font-size:11px;letter-spacing:.08em;font-variant-numeric:tabular-nums}
 .pet-name,.pet-chapter{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-block:5px;margin-block:-5px}
-.pet-shell :is(.pet-toolbar,.pet-notice,.pet-bottom,.pet-settings) svg{
+.pet-shell :is(.pet-toolbar,.pet-notice,.pet-bottom,.pet-settings,.pet-routes) svg{
   width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.6;
   display:block;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;
 }
 .pet-shell .pet-toolbar .pet-grip svg{stroke-width:3.4}
 /* Match the centred ink mark in the main view, including detached PiP. */
-.pet-shell .pet-toolbar .pet-gear[aria-expanded=true]{box-shadow:inset 0 0 0 1px #fff4d958,0 1px 3px #08141c33}
-.pet-shell .pet-toolbar .pet-gear[aria-expanded=true] svg{width:18px;height:18px;stroke-width:2.25}
+.pet-shell .pet-toolbar button[aria-expanded=true]{box-shadow:inset 0 0 0 1px #fff4d958,0 1px 3px #08141c33}
+.pet-shell .pet-toolbar button[aria-expanded=true] svg{width:18px;height:18px;stroke-width:2.25}
 .pet-shell .pet-toolbar button,.pet-shell .pet-pause{
   position:relative;display:grid;place-items:center;flex:none;width:34px;height:34px;
   border-radius:50%;background:#121f2d85;color:#fff4d9;
@@ -64,6 +64,42 @@ body.native-pet .pet-shell{max-width:min(408px,118vh)}
 .pet-shell .pet-toolbar button:hover,.pet-shell .pet-toolbar button[aria-expanded=true],
 .pet-shell .pet-pause:hover{background:var(--lantern);color:var(--scene-chrome)}
 .pet-shell .pet-toolbar button:active,.pet-shell .pet-pause:active{transform:scale(.94)}
+.pet-shell .pet-toolbar .pet-fork-offer[aria-expanded=false]{
+  color:var(--lantern);background:var(--scene-chrome);box-shadow:inset 0 0 0 1px var(--lantern);
+}
+.pet-fork-offer[aria-expanded=false]::after{
+  content:'';position:absolute;right:1px;top:1px;width:7px;height:7px;
+  transform:rotate(45deg);background:var(--lantern);box-shadow:0 0 7px var(--lantern);
+  pointer-events:none;animation:pet-bounce .72s ease-out 2;
+}
+.pet-shell .pet-fork-offer:hover{filter:brightness(1.2)}
+.pet-shell.pet-routing :is(.crag-scene,.pet-notice,.pet-bottom){visibility:hidden}
+.pet-routes{
+  position:absolute;inset:26% 8% 7%;overflow:auto;scrollbar-width:thin;
+  display:grid;grid-template-rows:auto repeat(4,minmax(32px,1fr));gap:3px;padding:11px 18px 13px;
+  color:var(--scene-ink);background:radial-gradient(ellipse at 30% 0,var(--scene-raised),var(--scene-surface));
+  background:radial-gradient(ellipse at 30% 0,color-mix(in srgb,var(--scene-raised) 96%,transparent),color-mix(in srgb,var(--scene-surface) 91%,transparent));
+  -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+  box-shadow:0 5px 18px #18222355;border-radius:38px 20px 52px 36px/26px 48px 39px 31px;
+  animation:pet-arrival .23s ease-out;
+}
+.pet-route-head,.pet-routes button{display:flex;align-items:center;white-space:nowrap}
+.pet-shell .pet-route-head{padding:0 9px;gap:6px;justify-content:space-between;color:var(--scene-muted)}
+.pet-route-head b,.pet-routes strong{font:17px/1.1 var(--art-font,'Songti SC',serif);color:var(--scene-ink)}
+.pet-route-head b{font-size:20px;color:var(--scene-accent)}
+.pet-route-head span,.pet-routes button span{font-size:12px}
+.pet-shell .pet-routes button{
+  padding:2px 7px 2px 9px;gap:7px;border-radius:24px;
+  background:linear-gradient(to right,transparent,var(--scene-edge) 12%,var(--scene-edge) 88%,transparent) center top / 92% 1px no-repeat;
+}
+.pet-shell .pet-routes button svg{color:var(--scene-accent);flex:none}
+.pet-shell .pet-routes button strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pet-shell .pet-routes button span{margin-left:auto;color:var(--scene-accent);font-variant-numeric:tabular-nums}
+.pet-shell .pet-routes button .pet-route-mark{width:14px;height:14px;stroke-width:2.2}
+.pet-shell .pet-routes button:hover{background:var(--scene-raised)}
+.pet-shell .pet-routes button:focus-visible{outline-color:var(--scene-accent)}
+.pet-shell .pet-routes button[aria-pressed=true]{background:var(--scene-accent);color:var(--scene-on-accent)}
+.pet-shell .pet-routes button[aria-pressed=true] :is(svg,strong,span){color:inherit}
 .pet-bottom{
   position:absolute;left:11%;right:11%;top:78.7%;bottom:6.3%;
   display:flex;gap:14px;align-items:center;font-variant-numeric:tabular-nums;
@@ -149,6 +185,12 @@ body.native-pet .pet-shell{max-width:min(408px,118vh)}
   .pet-chapter,.pet-status{font-size:10px}
   .pet-shell .pet-toolbar{gap:4px}
   .pet-shell .pet-toolbar button{width:30px;height:30px}
+  .pet-shell .pet-routes{inset:28% 6% 6%;padding:7px 12px 8px;gap:1px;grid-template-rows:auto repeat(4,minmax(28px,1fr))}
+  .pet-shell .pet-routes button{gap:4px;padding:1px 6px}
+  .pet-shell .pet-routes button svg{width:16px;height:16px}
+  .pet-route-head b{font-size:17px}
+  .pet-routes strong{font-size:15px}
+  .pet-route-head span,.pet-routes button span{font-size:10px}
   .pet-shell .pet-bottom{gap:10px}
   .pet-shell .pet-pause{width:31px;height:31px}
   .pet-shell .pet-progress{gap:4px}

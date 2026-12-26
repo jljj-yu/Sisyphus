@@ -4,7 +4,7 @@ export const CRAGS=Object.freeze({
   moss:{name:'苔岩兽',gift:'破岩',effect:'自动飞石击中满血山怪时，多打 2 点。'},
   ember:{name:'烬羽',gift:'流火',effect:'金环重击从 3 点提高到 5 点。'},
   frost:{name:'霜角',gift:'凝霜',effect:'金环每次亮起 1.4 秒，更容易打出重击。'},
-  star:{name:'星魇',gift:'拾星',effect:'击败首领时，额外获得 1 枚装备碎片。'}
+  star:{name:'星魇',gift:'拾星',effect:'击败精英时，额外获得 1 枚装备碎片。'}
 });
 const kinds=Object.keys(CRAGS);
 export const CRAG_BEAT=2.4;

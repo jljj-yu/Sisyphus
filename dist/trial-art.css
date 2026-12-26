@@ -1,0 +1,26 @@
+.trial-art {display:block;width:100%;height:100%;pointer-events:none}
+.trial-art .trial-charge {opacity:0}
+.trial-art .trial-body {transform-origin:50px 94px}
+.trial-art .trial-spark {animation:trial-glimmer 1.5s ease-in-out infinite alternate}
+.trial-art .trial-eyes {transform-box:fill-box;transform-origin:50% 53%;animation:trial-blink 5.4s ease-in-out infinite}
+.trial-art .trial-mane {transform-origin:50px 50px;animation:trial-sway 1.86s ease-in-out infinite alternate}
+.trial-art .trial-wing {transform-origin:45px 55px;animation:trial-sway .93s ease-in-out infinite alternate}
+.trial-art .trial-tail {transform-origin:72px 75px;animation:trial-sway 1.42s ease-in-out infinite alternate-reverse}
+.trial-art .trial-breath {animation:trial-breath 2.1s ease-in-out infinite alternate}
+.trial-art .trial-halo {transform-origin:50px 46px;animation:trial-turn 40s linear infinite}
+.is-enraged .trial-art .trial-halo {animation-duration:10s}
+.is-enraged .trial-art .trial-halo circle:first-child {stroke:#af2332;stroke-width:6;stroke-opacity:.95}
+.is-enraged .trial-art .trial-halo circle:nth-child(2) {stroke:#ffaf5d;stroke-width:2.8}
+.is-enraged .trial-art .trial-eyes path:first-child {fill:#ff743d}
+.is-winding .trial-art .trial-charge,.trial-art.is-winding .trial-charge {opacity:1;animation:trial-glimmer .3s ease-in-out infinite alternate}
+.is-winding .trial-art .trial-body,.trial-art.is-winding .trial-body {animation:trial-wind .6s ease-in-out infinite alternate}
+.is-hit .trial-art .trial-body,.trial-art.is-hit .trial-body {animation:trial-flinch .23s ease-out}
+@keyframes trial-glimmer {from{opacity:.34}to{opacity:1}}
+@keyframes trial-blink {0%,56%,61%,100%{transform:scaleY(1)}59%{transform:scaleY(.1)}}
+@keyframes trial-sway {from{transform:rotate(-2deg)}to{transform:rotate(3deg)}}
+@keyframes trial-breath {from{transform:translateY(0)}to{transform:translateY(-1.7px)}}
+@keyframes trial-turn {to{transform:rotate(360deg)}}
+@keyframes trial-wind {to{transform:translateX(-1px) skewX(-2deg) scaleY(.94)}}
+@keyframes trial-flinch {30%{transform:skewX(-2deg) scaleY(.93);filter:brightness(1.68)}}
+.trial-art-still g,.reduce-motion .trial-art g {animation:none!important}
+@media(prefers-reduced-motion:reduce){.trial-art g{animation:none!important}}

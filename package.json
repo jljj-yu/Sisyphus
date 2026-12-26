@@ -1,13 +1,13 @@
 {
   "name": "eternal-ascent",
-  "version": "0.9.7",
+  "version": "0.10.0",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "python3 -m http.server 4174 --bind 127.0.0.1 --directory dist",
     "test": "node --test tests/*.test.mjs",
     "balance": "node tests/balance-report.mjs",
-    "check": "node --check dist/app.js && node --check dist/crag-hunt.js && node --check dist/crags.js && node --check dist/crag-art.js && node --check dist/panels.js && node --check dist/engine.js && node --check dist/gear.js && node --check dist/encounters.js && node --check dist/automation.js && node --check dist/pet.js && node --check dist/pet-interaction.js && node --check dist/fall-timing.js && node --check dist/journey-map.js && node --check dist/appearance.js && node --check dist/appearance-data.js && node --check dist/stone-skins.js && node --check dist/stone-motion.js && node --check dist/naiwa.js && node --check dist/naiwa-motion.js && node --check dist/naiwa-audio.js && node --check dist/skin-rig.js && node --check dist/skin-rig-config.js && node --check dist/skin-motion.js && node --check dist/expedition.js && node --check dist/atmosphere.js && node --check dist/mountain-art.js && node --check dist/letters.js && node --check dist/routes.js && node --check dist/camera.js && node --check dist/push-motion.js && node --check dist/push-rig.js && node --check dist/living-trail.js && node --check dist/pet-scene.js",
+    "check": "node --check dist/app.js && node --check dist/trial-ui.js && node --check dist/trial.js && node --check dist/trial-builds.js && node --check dist/trial-art.js && node --check dist/crag-hunt.js && node --check dist/crags.js && node --check dist/crag-art.js && node --check dist/panels.js && node --check dist/engine.js && node --check dist/gear.js && node --check dist/encounters.js && node --check dist/automation.js && node --check dist/pet.js && node --check dist/pet-interaction.js && node --check dist/fall-timing.js && node --check dist/journey-map.js && node --check dist/appearance.js && node --check dist/appearance-data.js && node --check dist/stone-skins.js && node --check dist/stone-motion.js && node --check dist/naiwa.js && node --check dist/naiwa-motion.js && node --check dist/naiwa-audio.js && node --check dist/skin-rig.js && node --check dist/skin-rig-config.js && node --check dist/skin-motion.js && node --check dist/expedition.js && node --check dist/atmosphere.js && node --check dist/mountain-art.js && node --check dist/letters.js && node --check dist/routes.js && node --check dist/camera.js && node --check dist/push-motion.js && node --check dist/push-rig.js && node --check dist/living-trail.js && node --check dist/pet-scene.js",
     "desktop:build": "zsh desktop/build.sh"
   }
 }

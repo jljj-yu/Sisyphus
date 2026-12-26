@@ -6,6 +6,7 @@ node_modules/
 /promo/download/
 /preview/*
 !/preview/v097-*.png
+!/preview/v0100-*.png
 *.prompt.json
 *.metadata.json
 .env

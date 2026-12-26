@@ -27,9 +27,9 @@ function writeJournal(s){
     </button>`).join('');
   return `<section id="crag-journal">
     <header><span class="eyebrow">山 路 见 闻</span><h2>山怪志</h2></header>
-    <div class="crag-tally"><span>击败 <b data-count="wins"></b></span><span>首领 <b data-count="chiefs"></b></span><span>重击 <b data-count="heavy"></b></span></div>
+    <div class="crag-tally"><span>击败 <b data-count="wins"></b></span><span>精英 <b data-count="chiefs"></b></span><span>重击 <b data-count="heavy"></b></span></div>
     <label class="setting-row crag-enable"><span>沿途打怪<small>关闭后保留战况，照常爬山。</small></span><input id="crag-toggle" type="checkbox" ${h.enabled?'checked':''}></label>
-    <p>巨石每 2.4 秒弹出一枚飞石。点山怪或「推一把」可加攻一次，金环亮时命中可打出重击。击败山怪获得毅力，每五只就有一只金冠首领，还会掉落装备碎片。</p>
+    <p>巨石每 2.4 秒弹出一枚飞石。点山怪或「推一把」可加攻一次，金环亮时命中可打出重击。击败山怪获得毅力，每五只就有一只金冠精英，还会掉落装备碎片。</p>
     <h3>结伴上山</h3><p class="crag-tip" aria-live="polite">同一种山怪击败 ${CRAG_BOND} 次后，点它即可结伴。每次可带一位。</p>
     <div class="crag-pages">${pages}</div>
   </section>`;
@@ -184,7 +184,7 @@ export function createCrags({getState,getPet,openModal,save,onPush,blocked,reduc
     const p={...cragPlacement({w:view.width,h:view.height,x:bx,y:by,r,pet,elite:waitTarget.elite}),bx,by,r};
     trail.style.left=p.x.toFixed(2)+'px';trail.style.top=p.y.toFixed(2)+'px';
     trail.style.setProperty('--size',p.size.toFixed(2)+'px');
-    const id=waitTarget.kind,info=CRAGS[id],title=(waitTarget.elite?'首领 · ':'')+info.name;
+    const id=waitTarget.kind,info=CRAGS[id],title=(waitTarget.elite?'精英 · ':'')+info.name;
     const weak=target.weak&&!resting;
     const key=[target.n,target.hp,weak,resting,s.paused,reduced(),title,h.bond,mode,p.side].join('/');
     if(lastChanged!==key||!stamp){

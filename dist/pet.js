@@ -5,6 +5,8 @@ import {normalizeAppearance,characterById} from './appearance-data.js';
 import {getSceneTheme} from './scene-theme.js';
 import {createPetScene} from './pet-scene.js';
 import {createPetInteraction,petStatus} from './pet-interaction.js';
+import {getRouteState,routePosition} from './routes.js';
+import {petRouteSheet,takePetRoute} from './pet-routes.js';
 
 const symbols={
   gear:'M3 9l2-5h14l2 5v10H3z M3 10h18M10 10v4h4v-4M6 14v5m12-5v5M8 5v5m8-5v5',
@@ -12,6 +14,7 @@ const symbols={
   summit:'M2 20 9 5l4 8 3-6 6 13ZM6 12l2.5 1.6 2.5-2M15 3h4m-2-2v4',
   settings:'M10 3h4l.5 2.6L17 7l2.5-.9 2 3.6-2.1 1.7v2.1l1.9 1.7-2 3.5-2.6-.9-2 1.1-.6 2.4H10l-.6-2.4-2.2-1.2-2.6.9-2.1-3.5 2.1-1.7v-2L2.5 9.6l2.1-3.5L7 7l2.4-1.4Z M15.3 12a3.3 3.3 0 1 1-6.6 0 3.3 3.3 0 1 1 6.6 0Z',
   expand:'M13 4h7v7M11 20H4v-7M20 4l-6 6M4 20l6-6',
+  fork:'M12 22V10M12 5V2M12 4H5L2 7l3 3h7M12 12h7l3 3-3 3h-7',
   close:'M5 5l14 14M19 5 5 19',
   pause:'M8 6v12m8-12v12', play:'M8 5l11 7-11 7Z',
   garment:'M8 4L2 8l3 5 3-2v9h8v-9l3 2 3-5-6-4q-4 5-8 0Z',
@@ -51,6 +54,7 @@ const markup=`
     <div class="pet-drag" title="拖动桌宠"><span class="pet-grip" aria-hidden="true">${emblem('drag')}</span>
       <div class="pet-caption"><strong class="pet-name">永恒之坡</strong><span class="pet-chapter"></span></div>
     </div>
+    <button type="button" class="pet-fork" aria-label="选择山路" aria-controls="pet-routes" aria-expanded="false" title="选择山路" hidden>${emblem('fork')}</button>
     <button type="button" class="pet-gear" aria-label="桌宠设置" aria-controls="pet-settings" aria-expanded="false" title="桌宠设置">${emblem('settings')}</button>
     <button type="button" class="pet-full pet-return" aria-label="返回完整界面" title="返回完整界面">${emblem('expand')}</button>
   </div>
@@ -65,6 +69,7 @@ const markup=`
       <span class="pet-status"></span><span class="pet-hint" aria-hidden="true"></span>
     </div>
   </div>
+  <section class="pet-routes" id="pet-routes" hidden aria-label="选择山路"></section>
   <section class="pet-settings" id="pet-settings" hidden aria-label="桌宠设置">
     <label class="pet-setting"><span>视线跟随</span><input type="checkbox" class="pet-follow"></label>
     <label class="pet-setting"><span>偶尔打盹</span><input type="checkbox" class="pet-naps" aria-describedby="pet-play-note"></label>
@@ -92,11 +97,13 @@ export function createPet({getState,selectedPath=()=>null,getPreferences,savePre
   shell.innerHTML=markup;
   host.append(shell);
   const q=s=>shell.querySelector(s);
+  const settingsPanel=q('.pet-settings'),forkPanel=q('.pet-routes'),forkButton=q('.pet-fork');
+  const stageEnabled=()=>active&&settingsPanel.hidden&&forkPanel.hidden;
   const original=document.querySelector('#actor-layer'),pairs=[],world=q('.pet-world');
   const renderPlate=createPetScene(q('.pet-land'));
   const interaction=createPetInteraction({
     shell,getState,getPreferences,onLaugh,onPush,exit,reduced:motionReduced,
-    enabled:()=>active&&q('.pet-settings').hidden,
+    enabled:stageEnabled,
     phase:getPhase
   });
   let visualStamp='';
@@ -121,11 +128,15 @@ export function createPet({getState,selectedPath=()=>null,getPreferences,savePre
   let lastFollow=null;
   function syncFollow(){
     if(!native)return;
-    const follow=active&&getPreferences().petFollow!==false&&!motionReduced()&&q('.pet-settings').hidden;
+    const follow=stageEnabled()&&getPreferences().petFollow!==false&&!motionReduced();
     if(lastFollow===follow)return;
     lastFollow=follow;post({action:'petFollow',enabled:follow});
   }
   function keydown(event){
+    if(active&&event.target.ownerDocument===shell.ownerDocument&&event.key==='Escape'&&(!forkPanel.hidden||!settingsPanel.hidden)){
+      const button=forkPanel.hidden?q('.pet-gear'):forkButton;
+      event.preventDefault();panel(null);button.focus();return;
+    }
     if(event.target===shell.ownerDocument.body)interaction.shortcut(event);
   }
   window.addEventListener('keydown',keydown);
@@ -138,30 +149,69 @@ export function createPet({getState,selectedPath=()=>null,getPreferences,savePre
       getPreferences()[preference]=event.target.checked;savePreferences();interaction.reset();
     });
   }
-  function settings(open){
-    const panel=q('.pet-settings'),button=q('.pet-gear');
-    if(open!==panel.hidden)return;
-    panel.hidden=!open;
-    syncFollow();
-    button.setAttribute('aria-expanded',String(open));
-    button.title=open?'收起设置':'桌宠设置';button.setAttribute('aria-label',button.title);
-    button.innerHTML=emblem(open?'close':'settings');
-    for(const selector of ['.pet-stage','.pet-notice','.pet-bottom']){
-      q(selector).inert=open;
+  let displayedLeg='';
+  function panel(next){
+    for(const [element,button,icon,label] of [[settingsPanel,q('.pet-gear'),'settings','桌宠设置'],[forkPanel,forkButton,'fork','选择山路']]){
+      const open=next===element;
+      if(open!==element.hidden)continue;
+      element.hidden=!open;
+      button.setAttribute('aria-expanded',String(open));
+      button.title=open?(element===forkPanel?'收起山路':'收起设置'):label;
+      button.setAttribute('aria-label',button.title);
+      button.innerHTML=emblem(open?'close':icon);
+      element.scrollTop=0;
     }
-    if(open){
-      interaction.reset();
+    shell.classList.toggle('pet-routing',next===forkPanel);
+    syncFollow();
+    for(const selector of ['.pet-stage','.pet-notice','.pet-bottom'])q(selector).inert=!!next;
+    if(next)interaction.reset();
+    displayedLeg='';
+    if(next===settingsPanel){
       q('.pet-follow').checked=getPreferences().petFollow!==false;
       q('.pet-naps').checked=getPreferences().petNaps===true;
       syncSettings();
-      panel.scrollTop=0;
     }
   }
-  q('.pet-gear').addEventListener('click',()=>settings(q('.pet-settings').hidden));
-  shell.addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&!q('.pet-settings').hidden){
-      event.preventDefault();settings(false);q('.pet-gear').focus();
+  function updateFork(s,m,selected){
+    const leg=routePosition(s,m);
+    forkButton.hidden=!leg.unlocked||leg.finished||getPhase()!=='none';
+    if(forkButton.hidden){
+      if(!forkPanel.hidden)panel(null);
+      return;
     }
+    forkButton.classList.toggle('pet-fork-offer',!selected);
+    if(forkPanel.hidden){
+      const title=selected?'改道 · '+selected.name+' · '+selected.effect:'选择山路 · 三条支路可选';
+      if(forkButton.title!==title){forkButton.title=title;forkButton.setAttribute('aria-label',title);}
+      return;
+    }
+    const stamp=leg.key+'|'+s.routes.seed+'|'+(selected?.id??'');
+    if(displayedLeg===stamp)return;
+    const refocus=forkPanel.contains(shell.ownerDocument.activeElement);
+    displayedLeg=stamp;
+    forkPanel.innerHTML=petRouteSheet(getRouteState(s,m));
+    forkPanel.scrollTop=0;
+    if(refocus)forkButton.focus();
+  }
+  q('.pet-gear').addEventListener('click',()=>panel(settingsPanel.hidden?settingsPanel:null));
+  forkButton.addEventListener('click',event=>{
+    panel(forkPanel.hidden?forkPanel:null);
+    update();
+    if(!event.detail&&!forkPanel.hidden){
+      const selected=forkPanel.querySelector('[aria-pressed=true]');
+      (selected?.dataset.petRoute?selected:forkPanel.querySelector('button'))?.focus();
+    }
+  });
+  forkPanel.addEventListener('click',event=>{
+    const button=event.target.closest('[data-pet-route]');
+    if(!active||forkPanel.hidden||!button||getPhase()!=='none')return;
+    const s=getState();
+    if(!takePetRoute(s,getMountain(s),button.dataset.leg,button.dataset.petRoute||null)){
+      displayedLeg='';update();return;
+    }
+    panel(null);
+    onChanged();
+    if(!event.detail&&!forkButton.hidden)forkButton.focus();
   });
   q('.pet-drag').addEventListener('pointerdown',event=>{if(native&&event.button===0)post({action:'drag'});});
   q('.pet-appearance-button').addEventListener('click',()=>exit('appearance'));
@@ -181,7 +231,7 @@ export function createPet({getState,selectedPath=()=>null,getPreferences,savePre
     document.body.classList.toggle('native-pet',value&&native);
     shell.hidden=!value;
     if(!value) {
-      settings(false);
+      panel(null);
       // Already back in the game. Avoid pinning an obsolete event on reentry.
       unread=0;lastNotice=null;
       q('.pet-notice').hidden=true;
@@ -263,8 +313,10 @@ export function createPet({getState,selectedPath=()=>null,getPreferences,savePre
     const stageLabel='点旅人或按回车互动，点石头或按空格助推，点山景返回';
     q('.pet-stage').setAttribute('aria-label',m.name+'，'+stageLabel);
     const route=selectedPath();
-    setText('.pet-chapter',`第 ${s.rebirths+1} 程 · ${route?.name||shell.dataset.chapter}`);
-    q('.pet-chapter').title=route?.effect||shell.dataset.chapter;
+    updateFork(s,m,route);
+    const caption=forkButton.hidden?shell.dataset.chapter:route?.name||'可选山路 ↗';
+    setText('.pet-chapter',`第 ${s.rebirths+1} 程 · ${caption}`);
+    q('.pet-chapter').title=route?.effect||caption;
     q('#pet-actor').setAttribute('transform',`translate(${pose.x.toFixed(2)} ${pose.y.toFixed(2)})`);
     q('#pet-slope-rig').setAttribute('transform',`rotate(${pose.angle.toFixed(3)}) scale(1.08)`);
     const features=getFeatures(s);
