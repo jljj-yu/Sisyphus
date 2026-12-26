@@ -85,7 +85,7 @@ export function createPetInteraction({shell,enabled,phase,getPreferences,getStat
   function restPose(){
     if(!rig)return;
     for(const el of [rig.head,...rig.eyes,rig.hare])el.removeAttribute('transform');
-    stamp='';
+    rig.tilt=0;stamp='';
   }
   function wake(now){
     if(napStart!=null)planNap(now);
@@ -232,10 +232,11 @@ export function createPetInteraction({shell,enabled,phase,getPreferences,getStat
       for(const eye of rig.eyes)transform(eye,`translate(${(1.38*dx-.89*weight).toFixed(2)} ${(1.49*dy-.59*weight).toFixed(2)})`);
     }else{
       const degrees=(dy*.96+dx*.34)*(rig.human?13:4.5)+(nod+nap)*(rig.human?13:6.5);
+      if(rig.human)rig.tilt=degrees*Math.PI/180;
       const pivot=rig.human?'-35 -62':rig.id==='gpt-dragon'?'315 346':'330 347';
       transform(rig.head,`rotate(${degrees.toFixed(2)} ${pivot})`);
     }
     transform(rig.hare,`translate(${(lift*6).toFixed(1)} ${(-lift*16).toFixed(1)}) rotate(${(-lift*13).toFixed(1)})`);
   }
-  return {bind,reset,frame,shortcut,locate(value){pose=value;},get napping(){return napStart!==null;},get hover(){return hover;}};
+  return {bind,reset,frame,shortcut,get tilt(){return rig?.tilt||0;},locate(value){pose=value;},get napping(){return napStart!==null;},get hover(){return hover;}};
 }

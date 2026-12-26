@@ -1,6 +1,5 @@
 import {getMountain} from './engine.js';
 import {chooseRoute, getRouteState, routePosition, travelFeatures} from './routes.js';
-import {sampleRoadAt} from './terrain.js';
 import {sceneArtwork} from './scenery.js';
 import {createLetters} from './letters.js';
 
@@ -47,7 +46,6 @@ function routeSheet(peak,leg,advanced){
 }
 
 export function createExpedition({getState,getPreferences,savePreferences,openModal,closePanel,toast,onChoose}){
-  const marker=$('trail-marker');
   const sign=$('route-launch'),mail=$('letters-launch'),modal=$('modal');
   let current=null,priorState=null,priorHistory=null;
   function read(){
@@ -78,23 +76,6 @@ export function createExpedition({getState,getPreferences,savePreferences,openMo
   sign.onclick=()=>{closePanel();display();};
   mail.onclick=()=>{closePanel();letters.open();};
 
-  // The marker stands at the next bend in the very same camera as the climber.
-  // Fade it behind the stone instead of drawing another label over the player.
-  function placeMarker(startX,endX,progress,scale,theme){
-    if(!current?.unlocked||current.finished||endX<=startX){
-      marker.style.display='none';return;
-    }
-    const {nextRatio,selected}=current;
-    const remaining=(endX-startX)*(nextRatio-progress)/scale;
-    if(remaining<72){marker.style.display='none';return;}
-    const x=startX+(endX-startX)*nextRatio;
-    const y=sampleRoadAt(x,theme,'main').y;
-    marker.setAttribute('transform','translate('+x+' '+y+') scale('+Math.min(1,scale)+')');
-    marker.style.display='';
-    marker.style.opacity=String(Math.min(.97,(remaining-72)/46));
-    marker.dataset.path=selected?.kind||'main';
-  }
-
   function update(peak){
     const s=getState(),pos=routePosition(s,peak);
     const showMail=travelFeatures(s,peak).letters;
@@ -120,5 +101,5 @@ export function createExpedition({getState,getPreferences,savePreferences,openMo
     }
     return selected?.kind;
   }
-  return {update,placeMarker,selectedPath:()=>current?.finished?null:current?.selected};
+  return {update,selectedPath:()=>current?.finished?null:current?.selected};
 }

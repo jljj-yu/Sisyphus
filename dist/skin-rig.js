@@ -92,8 +92,8 @@ export function createSkinAnimator(root,id,prefix='skin'){
     piece.shade.setAttribute('opacity',i===0?'.38':'.24');
     if(!dragon)piece.anklet.remove();
   }
-  return (phase,extra=0,ground=null,fall=null)=>{
-    const pose=sampleSkinMotion(phase,r,{extra,ground,fall});
+  return (phase,extra=0,ground=null,fall=null,combat=null)=>{
+    const pose=sampleSkinMotion(phase,r,{extra,ground,fall,combat});
     body.setAttribute('transform',`translate(${pose.shift.join(' ')}) rotate(${pose.pitch} ${pose.pivot.join(' ')})`);
     pose.arms.forEach((arm,i)=>drawSleeve(arms[i],arm,r));
     for(let i=0;i<pieces.length;i++){

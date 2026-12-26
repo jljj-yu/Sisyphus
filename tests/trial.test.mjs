@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {MOUNTAINS} from '../dist/engine.js';
 import {heroOpen,trialStats} from '../dist/trial-builds.js';
 import {
-  STOPS,beginTrial,chapterEnd,chapterPrize,currentRoad,enemyInfo,enemyMove,restoreTrial,
+  STOPS,encounterStops,beginTrial,chapterEnd,chapterPrize,currentRoad,enemyInfo,enemyMove,restoreTrial,
   trialAction,trialArts,trialDrops,trialProfile,trialRoads,trialTick,
 } from '../dist/trial.js';
 
@@ -19,11 +19,11 @@ function walkToEnemy(p){
   assert.equal(r.phase,'walking');
   for(let i=0;i<80&&r.phase==='walking';i++){
     // Enter on a discrete push, before a fast build can auto-kill on arrival.
-    if(STOPS[r.encounter]-r.progress<.04)trialAction(p,'push');
+    if(encounterStops(r)[r.encounter]-r.progress<.04)trialAction(p,'push');
     else trialTick(p,.125);
   }
   assert.equal(r.phase,'fight');
-  assert.equal(r.progress,STOPS[r.encounter]);
+  assert.equal(r.progress,encounterStops(r)[r.encounter]);
 }
 
 // Skip damage rolls only when testing menus. The full expedition below uses
@@ -234,13 +234,15 @@ test('idle defeat never auto-restarts, and a fresh attempt resets the build but 
   assert.equal(copy.run.kills,0);
   assert.equal(copy.run.route,-1);
   assert.deepEqual(copy.run.arts,[]);
+  assert.deepEqual(copy.run.relics,[]);
   assert.ok(Object.values(copy.run.equipment).every(x=>x===null));
   assert.deepEqual(copy.meta,{...meta,attempts:meta.attempts+1});
   assert.ok(heroOpen('deepseek-whale',reload(copy).meta));
 });
 
-test('a full run can win all 22 mountains using only public controls, facing 22 wardens and 5 unique chapter bosses',()=>{
+test('a full run can win all 22 mountains using only public controls, facing 22 wardens, 5 gods and 5 chapter bosses',()=>{
   const p=start(8107),r=p.run,bosses=new Set(),ends=[0,4,12,14,21];
+  const gods={0:'death',3:'ares',9:'hermes',13:'hades',20:'zeus'};
   assert.equal(MOUNTAINS.length,22);
   for(let level=0;level<22;level++){
     assert.equal(r.level,level);
@@ -249,8 +251,10 @@ test('a full run can win all 22 mountains using only public controls, facing 22 
       assert.equal(r.encounter,encounter);
       walkToEnemy(p);
       const foe=enemyInfo(r);
-      const tier=encounter===2?'mini':encounter===4&&ends.includes(level)?'boss':'normal';
+      const god=encounter===3?gods[level]:undefined;
+      const tier=god?'god':encounter===2?'mini':encounter===4&&ends.includes(level)?'boss':'normal';
       assert.equal(foe.tier,tier);
+      assert.equal(foe.god,god);
       if(tier==='boss')bosses.add(foe.name);
       for(let step=0;step<1200&&r.phase==='fight';step++){
         if(enemyMove(r).open)trialAction(p,'guard');
@@ -265,6 +269,7 @@ test('a full run can win all 22 mountains using only public controls, facing 22 
     if(level<21)trialAction(p,'next');
   }
   assert.equal(bosses.size,5);
+  assert.deepEqual(r.relics,Object.values(gods));
   assert.equal(r.arts.length,44);
   assert.equal(r.kills,110);
   assert.equal(r.minis,22);
@@ -308,4 +313,25 @@ test('final guardian warns for a heavy third attack and has faster second phase'
   trialAction(p,'guard');
   assert.equal(r.hp,life);
   assert.equal(r.parries,1);
+});
+
+test('ordinary ambushes vary by run and hill, survive resuming and leave landmarks fixed',()=>{
+  const first=new Set(),middle=new Set(),late=new Set();
+  for(let seed=1;seed<160;seed++){
+    const p=start(seed),r=p.run,heights=encounterStops(r);
+    assert.deepEqual(encounterStops(reload(p).run),heights);
+    assert.equal(heights[2],.51);assert.equal(heights[3],.73);assert.equal(heights[4],.98);
+    first.add(heights[0]);middle.add(heights[1]);
+    for(let level=0;level<22;level++){
+      const spots=encounterStops({...r,level});
+      for(let i=1;i<spots.length;i++)assert.ok(spots[i]-spots[i-1]>.07);
+      late.add(spots[3]);
+    }
+  }
+  for(const all of [first,middle,late])assert.ok(all.size>40);
+  const p=start();delete p.run.varyStops;
+  p.run.progress=.099;
+  const restored=reload(p);
+  assert.deepEqual(encounterStops(restored.run),STOPS);
+  trialTick(restored,.1);assert.equal(restored.run.progress,.1);
 });

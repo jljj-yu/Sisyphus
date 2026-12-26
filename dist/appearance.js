@@ -7,8 +7,10 @@ import {naiwaMarkup,createNaiwaAnimator} from './naiwa.js';
 import {LAUGH_MS} from './naiwa-motion.js';
 import {SPRITE_LAYOUTS} from './skin-layouts.js';
 import {soleProfile} from './push-motion.js';
+import {createKingAnimator,kingPortrait} from './king.js';
 import {createHumanAnimator} from './push-rig.js';
 import {skinRigMarkup,createSkinAnimator} from './skin-rig.js';
+import {createCombatMotion} from './combat-motion.js';
 import {sampleFallReaction} from './fall-reaction.js';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NS='http://www.w3.org/2000/svg';
@@ -28,14 +30,47 @@ function spriteMarkup(id,prefix,frame=0) {
 export function createAppearance({getPreferences,savePreferences,openModal,closeModal,onChange,onNotice}) {
   const person=document.getElementById('person'),actor=document.getElementById('actor'),boulder=document.getElementById('boulder');
   const original=person.outerHTML;
-  const human=createHumanAnimator(person);
+  const human=createKingAnimator(person,createHumanAnimator(person));
   const skin=document.createElementNS(NS,'g');skin.id='skin-person';person.after(skin);
   let stamp='',animateSkin=()=>{},dialogSequence=0,phase=0,pressure=0,ground=null,lastPose=null,lastTheme=null;
   const runner=document.getElementById('runner'),shade=document.getElementById('runner-shade');
   const breath=document.getElementById('lost-breath'),strokes=breath.querySelectorAll('path');
   let laughStart=null,reacting=false;
+  const motion=createCombatMotion();
+  // Nested transforms leave the normal stone spin, fall and pet hit area
+  // untouched. Named groups are mirrored by the desktop companion.
+  function nest(node,id){
+    const layer=document.createElementNS(NS,'g');
+    layer.id=id;node.before(layer);layer.append(node);return layer;
+  }
+  const thrust=nest(document.getElementById('boulder-position'),'combat-thrust');
+  const spin=nest(boulder,'combat-roll');
+  const resting={x:0,y:0,roll:0};
+  let combatOffset=resting,fighting=false;
+  function offsetStone(force){
+    const next=force?.x?force:resting;
+    if(next.x===combatOffset.x&&next.y===combatOffset.y)return;
+    combatOffset=next;
+    thrust.setAttribute('transform',`translate(${next.x} ${next.y})`);
+    spin.setAttribute('transform',`rotate(${next.roll})`);
+  }
+  function resetCombat(){
+    if(!motion.active&&combatOffset===resting&&!fighting)return;
+    motion.reset();fighting=false;offsetStone(null);
+    if(!reacting&&laughStart===null)animateSkin(phase,pressure,ground);
+  }
+  function combat(kind,critical=false){
+    if(!reacting&&laughStart===null)motion.strike(kind,critical,performance.now());
+  }
+  function draw(){
+    if(reacting||laughStart!==null)return;
+    const {phase:p,combat:pose}=motion.frame(performance.now(),phase,fighting,ground,actor.dataset.character);
+    offsetStone(pose);
+    if(actor.dataset.character==='naiwa')animateSkin(p,pressure,ground,-1,false,false,null,pose);
+    else animateSkin(p,pressure,ground,null,pose);
+  }
   function react(progress,theme,pet,pose){
-    reacting=true;laughStart=null;
+    reacting=true;laughStart=null;resetCombat();
     const id=actor.dataset.character;
     const r=sampleFallReaction(id,progress,phase,theme,pet,pose);
     runner.setAttribute('transform',r.transform);
@@ -64,7 +99,7 @@ export function createAppearance({getPreferences,savePreferences,openModal,close
   function apply(){
     const value=current(),key=value.character+':'+value.stone;
     if(key!==stamp){
-      stamp=key;
+      resetCombat();stamp=key;
       laughStart=null;
       const id=value.character,classic=id==='sisyphus',naiwa=id==='naiwa';
       person.style.display=classic?'':'none';
@@ -83,7 +118,7 @@ export function createAppearance({getPreferences,savePreferences,openModal,close
   // A second tap mid-chuckle never queues extra timers or rewinds a planted foot.
   function laugh(){
     if(reacting||actor.dataset.character!=='naiwa'||laughStart!==null)return false;
-    laughStart=performance.now();
+    resetCombat();laughStart=performance.now();
     return true;
   }
   function tickLaugh(reduced){
@@ -93,9 +128,13 @@ export function createAppearance({getPreferences,savePreferences,openModal,close
     animateSkin(phase,pressure,ground,ms,reduced);
     return true;
   }
-  function setPhase(value,extra=0){
-    phase=value;pressure=extra;
-    if(laughStart===null)animateSkin(phase,pressure,ground);
+  function setCostume(gear){
+    person.costume=gear;
+    if(actor.dataset.character==='sisyphus')draw();
+  }
+  function setPhase(value,extra=0,inFight=false){
+    phase=value;pressure=extra;fighting=inFight;
+    draw();
   }
   function setGround(theme,pose,stationary){
     if(theme===lastTheme&&lastPose?.x===pose?.x&&lastPose?.rigScale===pose?.rigScale)return;
@@ -104,10 +143,11 @@ export function createAppearance({getPreferences,savePreferences,openModal,close
     const redraw=stationary||!pose||!lastPose||theme!==lastTheme||pose.rigScale!==lastPose.rigScale;
     lastTheme=theme;lastPose=pose;
     ground=pose?soleProfile(theme,pose):null;
-    if(redraw&&laughStart===null&&!reacting)animateSkin(phase,pressure,ground);
+    if(redraw)draw();
   }
   function characterPreview(character,uid){
     if(character.id==='naiwa')return `<svg class="wardrobe-portrait" viewBox="-120 -106 108 112" aria-hidden="true">${naiwaMarkup(uid)}</svg>`;
+    if(character.id==='sisyphus'&&typeof Path2D!=='undefined')return kingPortrait();
     if(character.id==='sisyphus')return `<svg class="wardrobe-portrait" viewBox="-112 -98 113 104" aria-hidden="true">${namespaced(original,uid)}</svg>`;
     return `<svg class="wardrobe-portrait" viewBox="-115 -110 118 118" aria-hidden="true">${spriteMarkup(character.id,uid)}</svg>`;
   }
@@ -143,5 +183,6 @@ export function createAppearance({getPreferences,savePreferences,openModal,close
     });update();
   }
   apply();
-  return {apply,characterPreview,setPhase,setGround,open,laugh,tickLaugh,react,resetReaction,get laughing(){return laughStart!==null;},get value(){return current();}};
+  return {apply,combat,resetCombat,setCostume,characterPreview,setPhase,setGround,open,laugh,tickLaugh,react,resetReaction,
+    get combatOffset(){return combatOffset;},get laughing(){return laughStart!==null;},get value(){return current();}};
 }

@@ -41,7 +41,7 @@ function stepAt(phase,i){
   return {x:-66+(stride-.5)*30,lift:planted?0:5.2*Math.sin(Math.PI*f)**2,planted};
 }
 
-export function sampleNaiwa(phase=0,extra=0,ground=null,ms=-1,still=false,portrait=false,stancePhase=phase,fall=null){
+export function sampleNaiwa(phase=0,extra=0,ground=null,ms=-1,still=false,portrait=false,stancePhase=phase,fall=null,combat=null){
   const curve=laughCurve(ms,still);
   const {hug,beat,belly,rock,grin,dip,fold,breath}=curve;
   const load=pressure(phase,extra);
@@ -60,10 +60,26 @@ export function sampleNaiwa(phase=0,extra=0,ground=null,ms=-1,still=false,portra
   const base=portrait?[-66,-12]:[-68+.85*load.transfer*(1-hug)+2.5*fold,
     -13.6+1.55*load.bend*(1-hug)+1.25*beat+1.6*dip+1.18*fold];
   if(fall)base[1]+=2.5*fall.drop+1.8*fall.hop;
-  const sx=1+.037*belly+.018*fold+.014*effort,sy=1-.022*beat+.016*rock-.018*fold-.012*effort;
+  let sx=1+.037*belly+.018*fold+.014*effort,sy=1-.022*beat+.016*rock-.018*fold-.012*effort;
+  if(combat){
+    const {x,crouch,drive,brace,hurt,flare,ready,breath,twist}=combat;
+    // Brace with the round belly, stretch on release, let the soft head
+    // settle a fraction later. The wrists track the stone independently.
+    angle+=3.7*drive-.7*crouch-.8*brace-4*hurt+breath*.53;
+    base[0]+=x*.56+1.6*brace-.52*drive;
+    base[1]+=.72*crouch+.66*brace+.48*hurt;
+    sx+=.051*crouch+.044*brace-.024*drive+.016*flare;
+    sy+=-.06*crouch-.057*brace+.023*drive-.013*flare;
+    load.front+=-4.4*brace+1.8*twist-3.1*crouch;
+    load.back+=3.7*brace-2.4*twist-2.2*crouch;
+  }
   const at=(x,y)=>turnPoint([sx*x,sy*y],[0,0],angle).map((v,i)=>v+base[i]);
   const head=[-3.5*grin-11*fold-1.7*belly+drive*(.8*Math.sin(cycle-.55)-1.25),
     2.4*dip+6.2*fold-1.8*rock+1.9*beat-1.4*breath+1.3*effort];
+  if(combat){
+    head[0]+=1.25*combat.flare-2.1*combat.hurt-1.7*combat.brace;
+    head[1]+=2*combat.brace+.89*combat.crouch+2.5*combat.hurt-.64*combat.flare;
+  }
   if(fall){
     head[0]+=3*fall.reach-2*fall.surprise+2*fall.drop;
     head[1]+=6.8*fall.drop-2*fall.surprise;
@@ -82,7 +98,7 @@ export function sampleNaiwa(phase=0,extra=0,ground=null,ms=-1,still=false,portra
     const ankle=[footX,-4.5-lift+(sole?.offset||0)];
     const hip=at(i?-7:6,-6);
     const knee=joint(hip,ankle,14,13,-1);
-    const grip=load[id],contact=gripPoint(grip);
+    const grip=load[id],contact=gripPoint(grip,combat);
     // Wrap both hands around the same moving lower belly. The spread
     // fingertips overlap by a little, while the two wrists stay apart.
     const t=i?wrap:ease(0,.87,wrap);

@@ -1,6 +1,7 @@
 // Trial items only carry identities. Their stats and descriptions come from the
 // same tables even after reloading a save or replacing part of a set.
 import {GEAR_SLOTS,RARITIES} from './gear.js';
+import {MYTH} from './myth.js';
 
 const heroes=[
   {id:'sisyphus',name:'西西弗斯',trait:'背山',description:'体力上限 +20，精准格挡的反击倍率 +0.5。',
@@ -110,5 +111,14 @@ export function trialStats(run){
     if(++worn[item.school]===2)add(sets[item.school]);
   }
   for(const key of Object.keys(result))result[key]=Math.min(rounded(result[key]),caps[key]??Infinity);
+  // Relics bypass ordinary gear/skill caps so even a capped build earns a
+  // benefit. Read each unique effect from the catalog, never the saved data.
+  if(Array.isArray(run?.relics)){
+    for(const {id,stats} of Object.values(MYTH)){
+      if(run.relics.includes(id)){
+        for(const key in stats)result[key]=rounded(result[key]+stats[key]);
+      }
+    }
+  }
   return result;
 }

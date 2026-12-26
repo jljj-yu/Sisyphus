@@ -1,3 +1,4 @@
+import {copyKing} from './king.js';
 import {getFeatures,getMountain} from './engine.js';
 import {normalizeAutomationPreferences} from './automation.js';
 import {sampleRoad,sampleRoadAt,roadPalette,roadSVGPath,supportPose} from './terrain.js';
@@ -71,6 +72,7 @@ const markup=`
   </div>
   <section class="pet-routes" id="pet-routes" hidden aria-label="选择山路"></section>
   <section class="pet-settings" id="pet-settings" hidden aria-label="桌宠设置">
+    <label class="pet-setting"><span>游戏声音</span><input type="checkbox" class="pet-audio"></label>
     <label class="pet-setting"><span>视线跟随</span><input type="checkbox" class="pet-follow"></label>
     <label class="pet-setting"><span>偶尔打盹</span><input type="checkbox" class="pet-naps" aria-describedby="pet-play-note"></label>
     <p id="pet-play-note">点旅人互动，点石头助推。打盹时进度照常累计。</p>
@@ -90,13 +92,14 @@ const markup=`
 
 
 /** One view of the running game, never a second simulation or save writer. */
-export function createPet({getState,selectedPath=()=>null,getPreferences,savePreferences,onChanged,onOpen,onNotice,onModeChange,onFrame,onLaugh,onPush,getPhase,motionReduced}) {
+export function createPet({score,getState,selectedPath=()=>null,getPreferences,savePreferences,onChanged,onOpen,onNotice,onModeChange,onFrame,onLaugh,onPush,getPhase,motionReduced}) {
   let active=false,pip=null,native=false,noticeTimer=0,unread=0,lastNotice=null,opening=false,lastMountain='',lastCycle=-1,transitionTimer=0;
   const host=document.createElement('div');host.id='pet-home';document.body.append(host);
   const shell=document.createElement('section');shell.id='pet-shell';shell.className='pet-shell';shell.hidden=true;shell.setAttribute('aria-label','西西弗斯桌宠');
   shell.innerHTML=markup;
   host.append(shell);
   const q=s=>shell.querySelector(s);
+  score?.bindPet(q('.pet-audio'));
   const settingsPanel=q('.pet-settings'),forkPanel=q('.pet-routes'),forkButton=q('.pet-fork');
   const stageEnabled=()=>active&&settingsPanel.hidden&&forkPanel.hidden;
   const original=document.querySelector('#actor-layer'),pairs=[],world=q('.pet-world');
@@ -106,7 +109,7 @@ export function createPet({getState,selectedPath=()=>null,getPreferences,savePre
     enabled:stageEnabled,
     phase:getPhase
   });
-  let visualStamp='';
+  let visualStamp='',sourceKing=null,petKing=null;
   function syncRig(){
     const stamp=original.querySelector('#actor').dataset.appearance||'default';
     if(stamp===visualStamp)return;visualStamp=stamp;pairs.length=0;
@@ -118,6 +121,7 @@ export function createPet({getState,selectedPath=()=>null,getPreferences,savePre
     copy.querySelectorAll('image[href]').forEach(el=>el.setAttribute('href',new URL(el.getAttribute('href'),location.href).href));
     const defs=copy.querySelector('defs');defs.dataset.petActorDefs='true';world.querySelector('[data-pet-actor-defs]')?.remove();world.prepend(defs);
     const figure=copy.querySelector('#pet-actor');(q('#pet-actor')||q('.pet-figure')).replaceWith(figure);
+    sourceKing=original.querySelector('#film-king');petKing=figure.querySelector('#pet-film-king');
     interaction.bind(original.querySelector('#actor').dataset.character);
   }
   syncRig();
@@ -276,6 +280,7 @@ export function createPet({getState,selectedPath=()=>null,getPreferences,savePre
   function syncAnimation(){
     if(!active)return;
     syncRig();
+    if(visualStamp.startsWith('sisyphus:'))copyKing(sourceKing,petKing,interaction.tilt);
     for(const [source,target]of pairs)if(source)for(const key of ['d','transform','style','viewBox','x','y','width','height','data-planted','data-laughing','opacity']){const v=source.getAttribute(key);if(v!==null&&target.getAttribute(key)!==v)target.setAttribute(key,v);}
   }
   function update(){
@@ -351,5 +356,13 @@ export function createPet({getState,selectedPath=()=>null,getPreferences,savePre
   }
   window.addEventListener('sisyphus-native-request',event=>{if(event.detail?.mode==='pet')enter();else exit();});
   window.addEventListener('sisyphus-native-mode',event=>{native=!!bridge();if(event.detail?.mode==='pet'){if(!getFeatures(getState()).auto){post({action:'full'});return;}if(document.querySelector('#modal')?.open)document.querySelector('#modal').close();mode(true);syncSettings();update();}else mode(false);});
-  return {enter,exit,update,syncAnimation,notify,frame:interaction.frame,get napping(){return active&&interaction.napping;},get active(){return active;},get backgroundActive(){return active&&(!!pip||native);},get floatingWindow(){return pip;}};
+  return {enter,exit,update,syncAnimation,notify,frame(now,phase){
+    interaction.frame(now,phase);
+    if(active){
+      const state=getState();
+      renderPlate.frame(now,{progress:state.height/getMountain(state).height,phase,
+        paused:state.paused||state.awaitingAscension||!stageEnabled()||interaction.napping,reduced:motionReduced()});
+    }
+    if(active&&visualStamp.startsWith('sisyphus:'))copyKing(sourceKing,petKing,interaction.tilt);
+  },get napping(){return active&&interaction.napping;},get active(){return active;},get backgroundActive(){return active&&(!!pip||native);},get floatingWindow(){return pip;}};
 }

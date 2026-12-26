@@ -1,3 +1,6 @@
+import {createTravelClock,moveBackdrop,roadProjection,unroll,project,paintCliff} from './travel.js';
+import {createAtmosphere} from './atmosphere.js';
+import {sceneArtwork} from './scenery.js';
 import {paintVerge} from './living-trail.js';
 // The road is a painted foreground plate with the same logical viewBox as the rig.
 // Only the moving contact shadows and the short-lived kick of gravel use SVG.
@@ -53,7 +56,7 @@ function paintRoad(canvas,plan){
   if(!ctx)return false;
   const r=randomFor('brush-'+theme);
   const pick=(...choices)=>choices[Math.floor(r(0,choices.length))];
-  ctx.setTransform(canvas.width/1000,0,0,canvas.height/650,0,0);
+  ctx.setTransform(canvas.width/1000,0,0,canvas.width/1000,0,0);
   ctx.clearRect(0,0,1000,650);
   ctx.lineCap='round';ctx.lineJoin='round';
   function draw(points,paint,alpha=1,width=0){
@@ -83,7 +86,7 @@ function paintRoad(canvas,plan){
   // Planes of bedrock below the tread. Oil paintings already have this mass;
   // transparent scumbling preserves their own impasto and deep blue shadows.
   ctx.save();
-  draw([...bank,[1030,670],[-30,670]],p.face,oil?.065:.56);ctx.clip();
+  draw([...bank,[1030,1020],[-30,1020]],p.face,oil?.065:.56);ctx.clip();
   if(!oil){
     for(let x=-110;x<1150;){
       const w=r(33,131),y=sampleRoadAt(x,theme).y,h=r(73,215),cut=x+r(.19,.8)*w;
@@ -193,14 +196,104 @@ function paintRoad(canvas,plan){
     rock(x,y+r(4,13),w,r(.2,.6)*w,.86);
   }
   paintVerge(ctx,theme,p);
-  // Fade the sunlit lip into the shaded lower-left corner under the altimeter.
-  ctx.globalCompositeOperation='source-atop';
-  const shadow=ctx.createRadialGradient(18,611,12,18,611,219);
-  shadow.addColorStop(0,p.ink+'b8');shadow.addColorStop(1,p.ink+'00');
-  ctx.fillStyle=shadow;ctx.globalAlpha=1;ctx.fillRect(0,390,240,260);
-  ctx.globalCompositeOperation='source-over';
   ctx.globalAlpha=1;
   return true;
+}
+
+
+// The sky and cliff face share a photographically registered horizon in the
+// first two paintings. Separate the sunlit cliff and cache it under the tread,
+// so the ridge can advance faster without a second road behind the actor.
+function bedrock(plan,art){
+  return (c,strip,sky,dpr)=>{
+    const p=plan.pigment;
+    c.save();c.setTransform(dpr,0,0,dpr,0,sky*dpr);
+    c.globalCompositeOperation='destination-over';
+    if(plan.oil&&art){
+      c.save();c.beginPath();c.rect(0,1,1000,224);c.clip();paintCliff(c,art);c.restore();
+    }
+    const fill=c.createLinearGradient(0,0,0,240);
+    fill.addColorStop(0,p.earth);fill.addColorStop(.35,p.face);fill.addColorStop(1,p.ink);
+    c.fillStyle=fill;c.fillRect(0,0,1000,370);
+    c.globalCompositeOperation='source-over';
+    const veil=c.createLinearGradient(0,33,0,222);
+    veil.addColorStop(0,p.ink+'00');veil.addColorStop(.75,p.ink+'dc');veil.addColorStop(1,p.ink);
+    c.fillStyle=veil;c.fillRect(0,33,1000,330);c.restore();
+  };
+}
+
+function movingRidge(canvas,layer){
+  const trial=!!layer.closest('#trial'),container=layer.parentNode;
+  const backdrop=trial?document.getElementById('tr-bg'):document.querySelector('.landscape');
+  const context=canvas.getContext('2d'),air=trial?createAtmosphere(container):null;
+  let clock,marks,band,theme,ink,plan,dirty=true,lastOffset=null,lastPan=null;
+  new ResizeObserver(()=>{dirty=true;}).observe(container);
+
+  function build(art){
+    const stamp=document.createElement('canvas');
+    stamp.width=2000;stamp.height=2000;
+    paintRoad(stamp,plan);
+    band=unroll(stamp,marks,{undercoat:bedrock(plan,art)});
+    dirty=true;
+    draw(lastOffset??0);
+  }
+  function update(next){
+    if(!context)return false;
+    plan=next;theme=next.theme;ink=plan.pigment.ink;
+    clock=createTravelClock(trial?'trial':'main');
+    marks=roadProjection(theme);
+    lastPan=lastOffset=null;
+    if(air)air.update(theme,'',true);
+    // The cached main image may already be ready. An obsolete request must
+    // never place the preceding mountain's ochre paint over the next scene.
+    const art=plan.oil?new Image():null;
+    if(art)art.src=sceneArtwork(theme);
+    build(art?.complete&&art.naturalWidth?art:null);
+    if(art&&!art.complete)art.onload=()=>{if(plan===next)build(art);};
+    return true;
+  }
+  function draw(offset){
+    if(!band)return;
+    if(dirty){
+      const width=container.clientWidth;
+      const height=container.clientHeight;
+      if(!width||!height)return;
+      // On narrow trials the viewBox looks further down than the original
+      // 650 units. Extend the dark cliff into that area without stretching it.
+      const sceneH=trial?Math.max(650,Math.ceil(height/width*(width<670?710:405)+560)):650;
+      const basis=trial?width:Math.max(width,height*1000/650);
+      // Keep columns device-pixel aligned. Bound the buffer on narrow phones.
+      const cap=Math.min(2000,Math.floor(Math.sqrt(2_600_000_000/sceneH)/100)*100);
+      const pixels=Math.min(cap,Math.max(800,Math.round(basis*(window.devicePixelRatio||1)/100)*100));
+      canvas.width=pixels;canvas.height=Math.round(sceneH*pixels/1000);
+      if(trial)canvas.style.aspectRatio='1000/'+sceneH;
+      dirty=false;
+    }
+    const s=canvas.width/1000;
+    context.setTransform(1,0,0,1,0,0);
+    context.clearRect(0,0,canvas.width,canvas.height);
+    context.setTransform(s,0,0,s,0,0);
+    context.fillStyle=ink;
+    context.beginPath();context.moveTo(0,canvas.height/s);
+    for(const {x,y} of marks)context.lineTo(x,y+288);
+    context.lineTo(1000,canvas.height/s);context.fill();
+    project(context,marks,band,offset);
+    lastOffset=offset;
+  }
+  function frame(now,pose){
+    if(!clock||document.hidden)return;
+    const state=clock(now,pose);
+    container.trailTravel=state.offset;
+    container.trailFrozen=pose.paused||pose.reduced;
+    if(air){air.update(theme,'',pose.paused||pose.reduced);air.frame(now);}
+    if(!state.changed&&!dirty)return;
+    const pan=pose.reduced?.5:state.pan;
+    if(lastPan==null||Math.abs(lastPan-pan)>.0001){
+      moveBackdrop(backdrop,pan);lastPan=pan;
+    }
+    if(dirty||lastOffset==null||Math.abs(state.offset-lastOffset)>.04)draw(state.offset);
+  }
+  return {update,frame};
 }
 
 const svgNode=name=>document.createElementNS('http://www.w3.org/2000/svg',name);
@@ -209,6 +302,7 @@ export function createMountainArt(){
   const canvas=document.createElement('canvas');
   canvas.id='mountain-road-art';canvas.width=2400;canvas.height=1560;canvas.setAttribute('aria-hidden','true');
   layer.before(canvas);
+  const ridge=movingRidge(canvas,layer);
   // Each moving shadow now belongs to its own rig in the shared SVG.
   const dust=svgNode('g');
   dust.setAttribute('pointer-events','none');layer.insertBefore(dust,document.getElementById('actor'));
@@ -235,7 +329,7 @@ export function createMountainArt(){
     if(lastTheme!==theme){
       clear();const plan=planMountainRoad(theme);
       pigment=plan.pigment;
-      if(paintRoad(canvas,plan)){
+      if(ridge.update(plan)){
         canvas.dataset.theme=theme;
         document.getElementById('rolling-road').style.display='none';
       }
@@ -270,5 +364,5 @@ export function createMountainArt(){
     }
     if(!frame){previous=time;frame=requestAnimationFrame(next);}
   }
-  return {update,push};
+  return {update,push,frame:ridge.frame};
 }

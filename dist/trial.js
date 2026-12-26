@@ -4,6 +4,7 @@ import {getRouteState,createRoutes} from './routes.js';
 import {GEAR_SLOTS} from './gear.js';
 import {HEROES,ARTS,SCHOOLS,heroOpen,trialStats,trialLoot,restoreLoot} from './trial-builds.js';
 import {characterById,normalizeAppearance} from './appearance-data.js';
+import {MYTH,godForLevel} from './myth.js';
 
 export const TRIAL_KEY='sisyphus.summit-trial.v1';
 export const STOPS=[.10,.29,.51,.73,.98];
@@ -35,6 +36,13 @@ function draw(seed,a,b=0){
   return (h^(h>>>16))>>>0;
 }
 function roll(run,key){return draw(run.seed,run.level,key);}
+// Preserve saved heights for journeys in progress before v0.12. New hills
+// use the run seed, independent of all choices, drops and combat rolls.
+export function encounterStops(run){
+  if(!run?.varyStops)return STOPS;
+  const at=(index,spread)=>Math.round(STOPS[index]*1000+spread*(roll(run,1281+index)/2147483648-1))/1000;
+  return [at(0,39),at(1,77),STOPS[2],godForLevel(run.level)?STOPS[3]:at(3,94),STOPS[4]];
+}
 function shuffle(items,seed){
   const out=items.slice();
   for(let i=out.length-1;i>0;i--){const j=draw(seed,i)%(i+1);[out[i],out[j]]=[out[j],out[i]];}
@@ -48,8 +56,8 @@ export function beginTrial(profile,hero,seed,stone){
   if(!HEROES.some(h=>h.id===hero)||!heroOpen(hero,profile.meta))return false;
   // Active runs cannot be wiped by a misclick on the character selection screen.
   if(profile.run&&!['dead','victory'].includes(profile.run.phase))return false;
-  const r={hero,stone:normalizeAppearance({stone:stone||characterById(hero).defaultStone}).stone,seed:seed>>>0,level:0,phase:'walking',progress:0,encounter:0,route:-1,
-    arts:[],equipment:Object.fromEntries(GEAR_SLOTS.map(s=>[s.id,null])),kills:0,minis:0,bosses:0,parries:0,attacks:0,elapsed:0,hp:0,cool:0,guardCool:0,auto:0,enemy:null};
+  const r={hero,stone:normalizeAppearance({stone:stone||characterById(hero).defaultStone}).stone,seed:seed>>>0,varyStops:true,level:0,phase:'walking',progress:0,encounter:0,route:-1,
+    arts:[],relics:[],equipment:Object.fromEntries(GEAR_SLOTS.map(s=>[s.id,null])),kills:0,minis:0,bosses:0,parries:0,attacks:0,elapsed:0,hp:0,cool:0,guardCool:0,auto:0,enemy:null};
   r.hp=trialStats(r).maxHp;
   profile.run=r;profile.meta.attempts++;return true;
 }
@@ -91,38 +99,49 @@ export function chapterPrize(r){
 }
 export function enemyInfo(r){
   const i=r.encounter,level=r.level,m=MOUNTAINS[level];
+  const road=currentRoad(r),god=i===3?godForLevel(level):null;
+  // Let the first four mountains teach the timing before full encounter scaling.
+  const ramp=Math.min(1,level/4);
+  const hpScale=(1+level*.19+level*level*.009)*(road?.heal?1.15:1);
+  const damageScale=(1+level*.088)*(road?.damage||1);
+  if(god){
+    return {kind:god.id,tier:'god',god:god.id,name:god.title+' · '+god.name,
+      maxHp:Math.round((106+14*ramp)*(1+.9*ramp)*hpScale),damage:Math.round((11+3*ramp)*damageScale),
+      interval:3.1/(road?.tempo||1),final:false,skill:god.skill,effect:god.effect};
+  }
   const boss=i===4&&chapterEnd(level),mini=i===2,tier=boss?'boss':mini?'mini':'normal';
   const home=['mars','fuji','savanna','babel','huashan'].includes(m.theme)?'ember':
     ['snow','alpine','vinson','everest','denali'].includes(m.theme)?'frost':level>12?'star':'moss';
-  const road=currentRoad(r);
   const kind=boss?bossNames[m.chapterId][0]:mini?road?.kind||home:i===0?home:families[(roll(r,82)+i+r.route)%4];
   const info=enemies[kind],name=boss?bossNames[m.chapterId][1]:info[+mini];
-  // Let the first four mountains teach the timing before full encounter scaling.
-  const ramp=Math.min(1,level/4);
-  const growth=(1+level*.19+level*level*.009)*(1+ramp*(boss?1.2:mini?.6:.4));
+  const growth=hpScale*(1+ramp*(boss?1.2:mini?.6:.4));
   const end=level===MOUNTAINS.length-1;
-  const maxHp=Math.round((boss?(end?260:152):mini?90:([38,49,0,60,74][i]))*growth*(road?.heal?1.15:1));
-  const damage=Math.round((boss?16:mini?13:8)*(1+level*.088)*(road?.damage||1));
+  const maxHp=Math.round((boss?(end?260:152):mini?90:([38,49,0,60,74][i]))*growth);
+  const damage=Math.round((boss?16:mini?13:8)*damageScale);
   const interval=(boss?2.65:mini?3.1:3.5)/(road?.tempo||1);
   const final=boss&&end;
   return {kind,tier,name,maxHp,damage,interval,final,skill:final?'回卷':info[2],effect:final?'汲取生命，第三击伤害翻倍':info[3]};
 }
 export function enemyMove(r,info=enemyInfo(r)){
-  const enraged=info.tier==='boss'&&r.enemy.hp<=info.maxHp*.5;
-  const heavy=(info.kind==='ember'||info.final)&&r.enemy.turn%3===2;
-  const remaining=r.enemy.time;
-  return {enraged,heavy,remaining,open:remaining<=.82,interval:info.interval*(enraged?.78:1),
-    damage:Math.round(info.damage*(heavy?2:1)*(enraged?1.18:1))};
+  const {time:remaining,turn}=r.enemy;
+  const rage=info.tier==='boss'&&r.enemy.hp<=info.maxHp*.5;
+  const fury=info.god==='ares'?Math.min(turn,4)*.15:0;
+  const heavy=info.god==='zeus'?turn%2===1:(info.kind==='ember'||info.final)&&turn%3===2;
+  // The interval starts after resolving this attack, even on a perfect parry.
+  const fastReturn=info.god==='hermes'&&turn%2===0;
+  return {enraged:rage||fury>0,heavy,remaining,open:remaining<=.82,
+    interval:info.interval*(fastReturn?.5:rage?.78:1),
+    damage:Math.round(info.damage*(heavy?2:1)*(rage?1.18:1+fury))};
 }
 function arrivals(r){
   const e=enemyInfo(r);
-  r.progress=STOPS[r.encounter];r.phase='fight';
+  r.progress=encounterStops(r)[r.encounter];r.phase='fight';
   r.enemy={hp:e.maxHp,time:e.interval,turn:0};
   r.auto=.85;r.guardCool=0;r.cool=0;
 }
 function walk(r,distance,events){
   r.progress+=distance;
-  if(r.progress>=STOPS[r.encounter]-1e-8){arrivals(r);events.push({type:'arrive'});}
+  if(r.progress>=encounterStops(r)[r.encounter]-1e-8){arrivals(r);events.push({type:'arrive'});}
 }
 function refill(r,amount){r.hp=Math.min(trialStats(r).maxHp,r.hp+amount);}
 function nextLeg(r){
@@ -134,6 +153,7 @@ function victory(profile,e,events){
   r.kills++;meta.kills++;
   if(e.tier==='mini'){r.minis++;meta.minis++;}
   if(e.tier==='boss'){r.bosses++;meta.bosses++;}
+  if(e.god&&!r.relics.includes(e.god))r.relics.push(e.god);
   refill(r,trialStats(r).heal);
   r.enemy=null;
   r.phase=['path','art','loot','art','pass'][r.encounter];
@@ -142,7 +162,7 @@ function victory(profile,e,events){
     if(r.level===MOUNTAINS.length-1){r.phase='victory';meta.clears++;}
   }
   const unlocked=locked.filter(h=>heroOpen(h.id,meta)).map(h=>h.name);
-  events.push({type:'win',name:e.name,unlocked});
+  events.push({type:'win',name:e.name,unlocked,...(e.god?{god:e.god}:{})});
 }
 function strike(profile,events,style){
   const r=profile.run,stats=trialStats(r),foe=enemyInfo(r);
@@ -165,7 +185,9 @@ function enemyTurn(profile,events){
   events.push({type:'injury',damage});
   if(!r.hp){r.phase='dead';return;}
   if(e.kind==='frost')r.auto-=.38;
+  if(e.god==='death')r.auto-=.7;
   if(e.kind==='star')r.enemy.hp=Math.min(e.maxHp,r.enemy.hp+Math.ceil(damage*.5));
+  if(e.god==='hades')r.enemy.hp=Math.min(e.maxHp,r.enemy.hp+damage);
   r.enemy.turn++;r.enemy.time=move.interval;
   if(stats.thorns>0)strike(profile,events,'thorns');
 }
@@ -179,7 +201,7 @@ export function trialTick(profile,seconds){
     const interval=1.35/(stats.tempo*(road?.tempo||1));
     const speed=.052*(1+Math.min(1,stats.tempo-1)*.32)/(1+(m.slope-18)/135);
     const walking=r.phase==='walking';
-    const dt=Math.min(left,walking?Math.max(0,(STOPS[r.encounter]-r.progress)/speed):Math.max(0,Math.min(interval-r.auto,r.enemy.time)));
+    const dt=Math.min(left,walking?Math.max(0,(encounterStops(r)[r.encounter]-r.progress)/speed):Math.max(0,Math.min(interval-r.auto,r.enemy.time)));
     left-=dt;r.elapsed+=dt;r.cool=Math.max(0,r.cool-dt);r.guardCool=Math.max(0,r.guardCool-dt);
     if(walking){walk(r,dt*speed,events);continue;}
     r.auto+=dt;r.enemy.time-=dt;
@@ -223,7 +245,7 @@ export function trialAction(profile,action,choice){
       r.hp=Math.max(1,r.hp+trialStats(r).maxHp-before);
     }
     refill(r,trialStats(r).maxHp*(chapterEnd(r.level)?.55:.22));
-    r.level++;r.encounter=0;r.progress=0;r.route=-1;r.phase='walking';r.cool=r.guardCool=r.auto=0;
+    r.level++;r.varyStops=true;r.encounter=0;r.progress=0;r.route=-1;r.phase='walking';r.cool=r.guardCool=r.auto=0;
     events.push({type:'resume'});
   }
   return events;
@@ -242,9 +264,18 @@ export function restoreTrial(raw){
     for(const k of ['kills','minis','bosses','parries','attacks'])r[k]=int(s[k]);
     r.elapsed=Num(s.elapsed,1e7);r.cool=Num(s.cool,.42);r.guardCool=Num(s.guardCool,1.25);r.auto=Num(s.auto,2,-1);
     r.arts=Array.isArray(s.arts)?s.arts.slice(0,44).filter(id=>ARTS.some(a=>a.id===id)):[];
+    // A v1 run from before divine encounters has no relics. Never award one
+    // retroactively or accept duplicates or future drops from a damaged save.
+    const pastGod=r.encounter>3||(r.encounter===3&&r.phase==='art'&&s.hp>0);
+    r.relics=Object.values(MYTH)
+      .filter(g=>g.level<r.level||(g.level===r.level&&pastGod))
+      .filter(g=>Array.isArray(s.relics)&&s.relics.includes(g.id))
+      .map(g=>g.id);
     for(const {id} of GEAR_SLOTS){const item=restoreLoot(s.equipment?.[id]);r.equipment[id]=item?.slot===id?item:null;}
     const st=trialStats(r);
-    r.hp=Num(s.hp,st.maxHp);r.progress=Num(s.progress,STOPS[r.encounter],STOPS[r.encounter-1]||0);
+    if(s.varyStops===true)r.varyStops=true;
+    const stops=encounterStops(r);
+    r.hp=Num(s.hp,st.maxHp);r.progress=Num(s.progress,stops[r.encounter],stops[r.encounter-1]||0);
     const reward=['path','art','loot','art',r.level===21?'victory':'pass'][r.encounter];
     if(!['fight','walking','dead',reward].includes(r.phase))return p;
     if(!r.hp)r.phase='dead';

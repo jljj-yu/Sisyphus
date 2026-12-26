@@ -1,4 +1,4 @@
-// node promo/build-offline.mjs [--release 0.10.0]  ·  Node 22+ and zip/unzip.
+// node promo/build-offline.mjs [--release 0.12.0]  ·  Node 22+ and zip/unzip.
 // Player needs only a browser. All work happens outside dist.
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
@@ -105,15 +105,23 @@ const html=read('index.html').replace(/<link rel="stylesheet" href="([\w-]+\.css
   return '<style>\n'+css+'\n</style>';
 });
 assert(html.includes(entry));
-write('index.html',html.replace(entry,()=>`<script>\n${js}\n</script>`));
+// Inline binary audio for local file URLs, where fetch is origin-restricted.
+const scores=['ascent','trial'].map(key=>{
+  const bytes=readFileSync(join(dist,'music',key+'.mp3'));
+  return `<script type="application/octet-stream" id="score-${key}">${bytes.toString('base64')}</script>`;
+}).join('');
+write('index.html',html.replace(entry,()=>`${scores}<script>\n${js}\n</script>`));
 write('山巅试炼.html','<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=index.html?trial=1"><title>山巅试炼</title><a href="index.html?trial=1">进入山巅试炼</a></html>');
 const guide=`永恒之坡　·　v${version} 离线版
 
 山巅试炼
 从网页左上角的「山巅试炼」进入独立冒险。每座山的半途有一位小首领，五章的最后一座山各有章末首领。
+无名之丘等五座山的 73% 处有神明拦路。击败神明可获得专属神物，自动生效，不占装备格，重开后清空。
+接战时，巨石会靠在坡上的挡石上，腾手和格挡不会掉进度。
 用空格或「推一把」加攻。金光亮起时按 F 或点格挡，免伤并反击。过岔路后，可挑修行与战利品。
 离开试炼会保存本局。战败后可从第一座山重开，角色解锁记录会保留。试炼存档与原挂机存档独立。
 桌宠沿用挂机模式，点小窗中的路牌选路，装备会照常掉落。
+首次操作开始播放原创配乐。点扬声器静音，在挂机设置里可调音乐音量和动作音效。
 
 开玩
 把压缩包完整解压到一个固定文件夹，再双击 index.html。

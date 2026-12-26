@@ -244,18 +244,6 @@
   .world-ui .oracle-launch strong{font-size:17px}
 }
 
-#trail-marker{color:#bb432c}
-#trail-marker[data-path=income]{color:#cd8322}
-#trail-marker[data-path=balance]{color:#317e79}
-#trail-marker[data-path=auto]{color:#4769a0}
-.trail-ribbon{transform-origin:0 -42px;animation:pennant 3.8s ease-in-out infinite}
-.paused .trail-ribbon{animation-play-state:paused}
-@keyframes pennant{
-  0%,100%{transform:skewY(4deg) scaleX(.96)}
-  28%{transform:skewY(-5deg) scaleX(1.04)}
-  59%{transform:skewY(0deg) scaleX(.91)}
-  76%{transform:skewY(-3deg) scaleX(.98)}
-}
 .world-ui #toast{bottom:105px;max-width:min(560px,90vw);width:max-content;text-wrap:balance;line-height:1.5}
 .world-ui .scene #fall-overlay{
   position:fixed;inset:0;z-index:95;background:radial-gradient(ellipse at center,#0b151de0,#111d244b),color-mix(in srgb,var(--scene-chrome) 50%,transparent);

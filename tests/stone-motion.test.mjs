@@ -70,3 +70,12 @@ test('downhill roll starts at the current angle and accelerates in reverse along
     }
   }
 });
+
+test('the film king pushes one radius-scaled arc in sync with each planted stride',()=>{
+  const radians=angle=>angle*Math.PI/180;
+  const height=STONE.radius/.525;
+  for(const [start,end,travel] of [[0,.23,.23],[.84,.08,.24],[.5,0,.5]]){
+    const arc=radians(strideTurn('sisyphus',start,end))*STONE.radius;
+    assert(Math.abs(arc-travel*height*.66)<1e-7);
+  }
+});

@@ -1,5 +1,7 @@
-// This plate is redrawn on arrival only. The live SVG rig is in front of it,
-// with the same 400 x 332 coordinate system and the pet's physical road.
+// The quiet paper frame and floating cliff remain fixed. The valley pans
+// through the aperture while the sunlit tread moves under the live rig.
+import {createTravelClock,roadProjection,unroll,project} from './travel.js';
+import {createMist} from './atmosphere.js';
 import {sampleRoadAt,roadPalette} from './terrain.js';
 import {getSceneTheme} from './scene-theme.js';
 import {sceneArtwork} from './scenery.js';
@@ -14,24 +16,78 @@ const crag=[[0,4],[6,19],[14,21],[17,30],[28,32],[39,41],[51,40],[62,50],[87,50]
 const join=(points)=>'M'+points.map(([x,y])=>x+' '+y).join('L')+'Z';
 
 export function createPetScene(canvas){
-  let current,sequence=0;
-  return function draw(theme){
+  const ctx=canvas.getContext('2d');
+  const fringe=document.createElement('canvas');
+  fringe.width=canvas.width;fringe.height=canvas.height;
+  const aperture=new Path2D(sky);
+  const edgePath=new Path2D(join([[1,0],[399,0],...crag.map(([x,y])=>[x,266+y]).reverse()]));
+  let current,sequence=0,back,band,marks,clock,mist,state;
+  function prepareBack(image){
+    // Keep the painted road of the original two scenes under the floating lip.
+    // A small cached panorama avoids resampling the full painting at pet FPS.
+    const k=Math.max(480/image.naturalWidth,360/image.naturalHeight);
+    back=document.createElement('canvas');
+    back.width=Math.ceil(image.naturalWidth*k*2);
+    back.height=Math.ceil(image.naturalHeight*k*2);
+    back.getContext('2d').drawImage(image,0,0,back.width,back.height);
+    composite();
+  }
+  function composite(){
+    if(!ctx||!state)return;
+    ctx.setTransform(canvas.width/400,0,0,canvas.height/332,0,0);
+    ctx.clearRect(0,0,400,332);
+    ctx.save();ctx.clip(aperture);
+    ctx.fillStyle=getSceneTheme(current).chrome;ctx.fillRect(0,0,400,332);
+    if(back){
+      const w=back.width/2,h=back.height/2,pan=.5-state.pan;
+      const y=current==='hill'||current==='taishan'?170:152;
+      ctx.drawImage(back,200-w/2+pan*76,y-h/2-pan*24,w,h);
+    }
+    mist(ctx,state.time,400,246,state.offset,true);
+    ctx.restore();
+    ctx.drawImage(fringe,0,0,400,332);
+    ctx.save();ctx.clip(aperture);
+    // A second clip follows the jagged base of the cliff. It prevents any
+    // stray paint outside the pet's transparent outline at small heights.
+    ctx.clip(edgePath);
+    project(ctx,marks,band,state.offset);
+    ctx.restore();
+  }
+  function draw(theme){
     if(current===theme)return;
-    current=theme;
+    current=theme;back=null;
     const token=++sequence;
+    clock=createTravelClock('pet');
+    marks=roadProjection(theme,true);
+    mist=createMist(theme);
+    state={time:0,pan:0,offset:0};
+    paint(fringe,theme);
+    band=unroll(fringe,marks,{start:80,length:240,fade:24,sky:16,depth:29,ratio:2.5});
+    const edge=band.strip.getContext('2d');
+    const mask=edge.createLinearGradient(0,0,0,band.strip.height);
+    mask.addColorStop(0,'#0000');mask.addColorStop(.28,'#000');
+    mask.addColorStop(.58,'#000');mask.addColorStop(1,'#0000');
+    edge.globalCompositeOperation='destination-in';edge.fillStyle=mask;
+    edge.fillRect(0,0,band.strip.width,band.strip.height);
     const url=new URL(sceneArtwork(theme),location.href).href;
     const main=document.querySelector('.landscape');
     if(main?.src===url&&main.complete&&main.naturalWidth){
-      paint(canvas,theme,main);return;
+      prepareBack(main);return;
     }
-    paint(canvas,theme);
+    composite();
     const image=new Image();
-    image.onload=()=>{if(token===sequence)paint(canvas,theme,image);};
+    image.onload=()=>{if(token===sequence)prepareBack(image);};
     image.src=url;
+  }
+  draw.frame=(now,s)=>{
+    if(!clock)return;
+    state=clock(now,s);
+    if(state.changed)composite();
   };
+  return draw;
 }
 
-function paint(canvas,theme,plate){
+function paint(canvas,theme){
   const ctx=canvas.getContext('2d');
   if(!ctx)return;
   ctx.setTransform(canvas.width/400,0,0,canvas.height/332,0,0);
@@ -86,16 +142,7 @@ function paint(canvas,theme,plate){
   }
 
   // A gilded fan of sky. Leave desktop transparency around the cut paper.
-  ctx.save();ctx.clip(shape(sky,scene.chrome));
-  if(plate){
-    const k=Math.max(399/plate.naturalWidth,274/plate.naturalHeight);
-    const w=plate.naturalWidth*k,h=plate.naturalHeight*k;
-    // These two plates already have a painted path. Keep that lip below
-    // the miniature's tread so no duplicate slope runs behind the feet.
-    ctx.globalAlpha=1;
-    if(theme==='hill'||theme==='taishan')ctx.drawImage(plate,1,0,403,320);
-    else ctx.drawImage(plate,200-w/2,136-h/2,w,h);
-  }
+  ctx.save();ctx.clip(new Path2D(sky));
   shape(sky,wash(0,125,shadow+'e8',shadow+'94',shadow+'00'));
   shape(sky,wash(128,265,shadow+'00',shadow+'9e'));
   for(let i=0;i<72;i++)dot(r(13,394),r(24,245),r(.25,.95),glow,r(.17,.61));

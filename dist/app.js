@@ -1,3 +1,5 @@
+import {createSoundscape} from './soundscape.js';
+import {filmPortrait} from './king.js';
 import {createWildlife} from './living-trail.js';
 import {sceneArtwork} from './scenery.js';
 import {createMountainArt} from './mountain-art.js';
@@ -59,7 +61,7 @@ document.body.classList.toggle('reduce-motion', !!preferences.reducedMotion);
 let fallPhase='none',fallDue=0,pendingDialogues=[];
 let worldUI,unlockGuide;
 let activeTab = 'training', lastFrame = Date.now(), lastPaint = 0, lastSave = Date.now(), fallActive = false, fallTimer, closeFallTimer, toastTimer, rotation = 0, oldHeight = state.height, hiddenSnapshot = null, gaitPhase=0;
-let audioContext, audioBus, soundEnabled = false;
+const score=createSoundscape('ascent',$('sound'),toast);
 let gearVisualStamp='',journeyMessages=[],lastSceneWidth=0,lastSceneHeight=0,resizeTimer,manualMotionUntil=0,manualStepStart=0,manualStepFrom=0,manualStepTo=0,manualStepQueued=false,motionHeight=state.height,motionCycle=state.cycle,roadPose=null;
 const fmt = (value, digits=0) => new Intl.NumberFormat('zh-CN', {maximumFractionDigits:digits,minimumFractionDigits:digits}).format(Number.isFinite(value)?value:0);
 const compact = value => value >= 1e12 ? value.toExponential(2) : value >= 1e8 ? `${fmt(value/1e8,1)}亿` : value >= 1e5 ? `${fmt(value/1e4,1)}万` : fmt(value, value < 10 ? 1 : 0);
@@ -90,9 +92,9 @@ function onLaugh(){
   if(fallActive||$('modal').open||!appearance.laugh())return;
   appearance.tickLaugh(motionReduced());
   pet.syncAnimation();
-  if(soundEnabled&&audioContext)playChuckle(audioContext,audioBus);
+  score.effect(playChuckle);
 }
-const pet=createPet({onLaugh,onPush:doPush,motionReduced,getPhase:()=>fallActive?fallPhase:"none",selectedPath:()=>expedition.selectedPath(),onFrame:()=>advanceFrame(),getState:()=>state,getPreferences:()=>preferences,savePreferences:savePrefs,onChanged:()=>{updateUI();save();if(state.awaitingAscension&&state.autoAscend&&fallActive)serviceFall(Date.now());},onNotice:toast,onOpen:target=>{if(target==='crags'){hunt.journal();return;}if(target==='appearance'){appearance.open();return;}if(target){switchTab(target);requestAnimationFrame(()=>$('growth-panel').scrollIntoView({block:'start',behavior:preferences.reducedMotion?'auto':'smooth'}));}},onModeChange:active=>{if(!active&&document.hidden){hiddenSnapshot=serialize(state,Date.now());clearTimeout(fallTimer);clearTimeout(closeFallTimer);save();}}});
+const pet=createPet({score,onLaugh,onPush:doPush,motionReduced,getPhase:()=>fallActive?fallPhase:"none",selectedPath:()=>expedition.selectedPath(),onFrame:()=>advanceFrame(),getState:()=>state,getPreferences:()=>preferences,savePreferences:savePrefs,onChanged:()=>{updateUI();save();if(state.awaitingAscension&&state.autoAscend&&fallActive)serviceFall(Date.now());},onNotice:toast,onOpen:target=>{if(target==='crags'){hunt.journal();return;}if(target==='appearance'){appearance.open();return;}if(target){switchTab(target);requestAnimationFrame(()=>$('growth-panel').scrollIntoView({block:'start',behavior:preferences.reducedMotion?'auto':'smooth'}));}},onModeChange:active=>{if(!active&&document.hidden){hiddenSnapshot=serialize(state,Date.now());clearTimeout(fallTimer);clearTimeout(closeFallTimer);save();}}});
 $('pet-launch').addEventListener('click',()=>pet.active?pet.exit():pet.enter());
 const hunt=createCrags({getState:()=>state,getPet:()=>pet,openModal,save,onPush:doPush,blocked:()=>fallActive,reduced:motionReduced,onChime:chime});
 
@@ -142,8 +144,7 @@ function updateUI() {
   appearance.setGround(mountain.theme,pet.active?null:pose,state.paused||!getFeatures(state).auto);
   if(pose){
     // Opening a book never changes the camera. Panels arrange themselves around it.
-    const {x,y,angle,startX,endX,rigScale}=pose;
-    expedition.placeMarker(startX,endX,progress,rigScale,mountain.theme);
+    const {x,y,angle,rigScale}=pose;
     roadPose=pose;
     $('slope-rig').setAttribute('transform',`rotate(${angle}) scale(${rigScale})`);
     $('actor').setAttribute('transform',`translate(${x} ${y})`);
@@ -185,11 +186,17 @@ function updateTrail() {
   const statuses=GODS.map(g=>getGodStatus(state,g.id)),ready=statuses.filter(s=>s.status==='ready').length,active=statuses.filter(s=>s.status==='active').length,unlocked=statuses.filter(s=>s.unlocked).length;
   $('quest-summary').textContent=ready?`${ready} 项试炼已完成，待领取`:active?`${active} 项试炼正在进行`:`${unlocked} 位神明已结缘`;
   $('quest-count').textContent=ready||active;$('god-tab-count').textContent=ready||active||unlocked;$('open-quests').classList.toggle('has-reward',ready>0);
-  const appearance=JSON.stringify(gear.equipped)+JSON.stringify(gear.inventory.filter(i=>Object.values(gear.equipped).includes(i.id)).map(i=>[i.id,i.slot,i.rarity,i.enhancement]));
-  if(appearance!==gearVisualStamp){gearVisualStamp=appearance;const color=(slot,fallback)=>{const item=gear.inventory.find(i=>i.id===gear.equipped[slot]);return item?rarityInfo(item.rarity).color:fallback;};for(const id of ['rig-front-foot','rig-back-foot'])$(id).style.stroke=color('boots','#493c30');document.querySelector('#rig-torso path').style.fill=color('garment','#aa4934');$('rig-front-hand').style.fill=color('gloves','#cba170');$('rig-back-hand').style.fill=color('gloves','#ad825c');document.querySelector('#rig-torso path:nth-child(3)').style.fill=color('armor','#744536');}
+  const gearStamp=JSON.stringify(gear.equipped)+JSON.stringify(gear.inventory.filter(i=>Object.values(gear.equipped).includes(i.id)).map(i=>[i.id,i.slot,i.rarity,i.enhancement]));
+  if(gearStamp!==gearVisualStamp){gearVisualStamp=gearStamp;const color=(slot,fallback)=>{const item=gear.inventory.find(i=>i.id===gear.equipped[slot]);return item?rarityInfo(item.rarity).color:fallback;};for(const id of ['rig-front-foot','rig-back-foot'])$(id).style.stroke=color('boots','#493c30');document.querySelector('#rig-torso path').style.fill=color('garment','#aa4934');$('rig-front-hand').style.fill=color('gloves','#cba170');$('rig-back-hand').style.fill=color('gloves','#ad825c');document.querySelector('#rig-torso path:nth-child(3)').style.fill=color('armor','#744536');
+    appearance.setCostume(Object.fromEntries(['boots','garment','armor','gloves'].map(slot=>[slot,color(slot,'')])));
+  }
   const events=drainEvents(state);
   for(const event of events){
-    if(event.type==='crag-hit'){hunt.hit(event);continue;}
+    if(event.type==='crag-hit'){
+      if(!motionReduced()&&!fallActive&&!state.paused)appearance.combat(event.manual?'push':'auto',event.critical);
+      if(event.manual||event.critical)score.hit('strike',.2);
+      hunt.hit(event);continue;
+    }
     let message='',target='';
     if(event.type==='gear'){message=`拾得${rarityInfo(event.item.rarity).name}装备「${event.item.name}」${event.action==='equipped'?'，已自动穿戴':event.action==='salvaged'?'，已回收为碎片':''}`;target='gear';}
     else if(event.type==='god-encounter'){message=`路遇${event.god?.name||GODS.find(g=>g.id===event.godId)?.name}，一场新的试炼开始了。`;target='gods';}
@@ -220,7 +227,7 @@ function doPush() {
     pressVelocity=Math.min(19,pressVelocity+18);
   }
   mountainArt.push();
-  chime(130+Math.random()*35,.045);
+  score.hit('step');
   const gainLabel=`+${metric(gained)} ${mountainUnit(getMountain(state))}`;
   if(!pet.active){
     const label=document.createElement('span');label.className='floating-gain';label.textContent=gainLabel;
@@ -277,7 +284,11 @@ function serviceFall(now,frameStart){
 $('continue').addEventListener('click',()=>{lastFrame=Date.now();closeFall();});
 
 const safeText=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function conversationPortrait(g){return ['zeus','hermes','demeter','athena'].includes(g.id)?`<span class="god-portrait god-portrait--${g.id}" role="img" aria-label="${g.name}"></span>`:icon('star');}
+function conversationPortrait(g){
+  if((g.id==='zeus'||g.id==='hermes')&&typeof Path2D!=='undefined'){
+    return `<img alt="" width="104" height="104" class="film-deity" src="${filmPortrait(g.id)}">`;
+  }
+  return ['zeus','hermes','demeter','athena'].includes(g.id)?`<span class="god-portrait god-portrait--${g.id}" role="img" aria-label="${g.name}"></span>`:icon('star');}
 function openGodDialogue(id){
   const god=GODS.find(g=>g.id===id);if(!god||!getGodStatus(state,id).met)return;
   pendingDialogues=pendingDialogues.filter(value=>value!==id);
@@ -299,13 +310,13 @@ $('atlas').addEventListener('click',openAtlas);
 
 function settings() {
   const features=getFeatures(state);
-  openModal(`<span class="eyebrow">MAKE YOURSELF AT HOME</span><h2>按自己的节奏。</h2>${features.eternal?`<div class="setting-row"><span>自动轮回<small>抵达 98% 时自动领取星火，继续下一座山。<br>关闭后，会在峰顶等待你确认。</small></span><input type="checkbox" id="setting-auto" ${state.autoAscend?'checked':''} aria-label="自动轮回"></div>`:""}<div class="setting-row"><span>减少动态效果<small>停止人物步行动画，减少界面过渡。</small></span><input type="checkbox" id="setting-motion" ${preferences.reducedMotion?'checked':''} aria-label="减少动态效果"></div><div class="setting-row"><span>轻柔环境音<small>合成音色，不使用外部音乐素材。</small></span><input type="checkbox" id="setting-sound" ${soundEnabled?'checked':''} aria-label="轻柔环境音"></div><div class="setting-actions"><button class="secondary" id="settings-appearance">更换角色与巨石</button>${features.auto?'<button class="secondary" id="settings-pet">进入桌宠模式 ↗</button>':''}${cragsOpen(state)?'<button class="secondary" id="settings-crags">山怪志 · '+(state.crags.enabled?'打怪中':'已关闭')+'</button>':''}</div><h3>保存这一段旅程</h3><p>${tutorialPreview?'这里是独立的新手体验存档，主旅程不会被覆盖。':'当前进度保存在这个浏览器中。导出存档后，可以在另一台设备继续旅程。'}</p><div class="setting-actions"><button class="secondary" id="export-save">导出存档</button><button class="secondary" id="import-save">导入存档</button><button class="danger" id="reset-save">重新开始</button></div><div class="setting-actions"><a class="secondary" href="${tutorialPreview?location.pathname:location.pathname+'?tutorial=1'}">${tutorialPreview?'返回主旅程':'体验新开局（保留原存档）'}</a></div><input id="import-file" type="file" accept="application/json,.json" hidden><p class="modal-subtitle" style="margin-top:16px">永恒之坡 · 原型 v0.10.0${features.auto?' · 离线收益上限 8 小时':''}</p>`);
+  openModal(`<span class="eyebrow">MAKE YOURSELF AT HOME</span><h2>按自己的节奏。</h2>${features.eternal?`<div class="setting-row"><span>自动轮回<small>抵达 98% 时自动领取星火，继续下一座山。<br>关闭后，会在峰顶等待你确认。</small></span><input type="checkbox" id="setting-auto" ${state.autoAscend?'checked':''} aria-label="自动轮回"></div>`:""}<div class="setting-row"><span>减少动态效果<small>停止人物步行动画，减少界面过渡。</small></span><input type="checkbox" id="setting-motion" ${preferences.reducedMotion?'checked':''} aria-label="减少动态效果"></div>${score.settingMarkup()}<div class="setting-actions"><button class="secondary" id="settings-appearance">更换角色与巨石</button>${features.auto?'<button class="secondary" id="settings-pet">进入桌宠模式 ↗</button>':''}${cragsOpen(state)?'<button class="secondary" id="settings-crags">山怪志 · '+(state.crags.enabled?'打怪中':'已关闭')+'</button>':''}</div><h3>保存这一段旅程</h3><p>${tutorialPreview?'这里是独立的新手体验存档，主旅程不会被覆盖。':'当前进度保存在这个浏览器中。导出存档后，可以在另一台设备继续旅程。'}</p><div class="setting-actions"><button class="secondary" id="export-save">导出存档</button><button class="secondary" id="import-save">导入存档</button><button class="danger" id="reset-save">重新开始</button></div><div class="setting-actions"><a class="secondary" href="${tutorialPreview?location.pathname:location.pathname+'?tutorial=1'}">${tutorialPreview?'返回主旅程':'体验新开局（保留原存档）'}</a></div><input id="import-file" type="file" accept="application/json,.json" hidden><p class="modal-subtitle" style="margin-top:16px">永恒之坡 · 原型 v0.10.0${features.auto?' · 离线收益上限 8 小时':''}</p>`);
   $('settings-appearance')?.addEventListener('click',()=>appearance.open());
   $('settings-pet')?.addEventListener('click',()=>pet.enter());
   $('settings-crags')?.addEventListener('click',hunt.journal);
   $('setting-auto')?.addEventListener('change',e=>{state.autoAscend=e.target.checked;save();if(state.awaitingAscension&&fallActive&&state.autoAscend)serviceFall(Date.now());});
   $('setting-motion').addEventListener('change',e=>{preferences.reducedMotion=e.target.checked;document.body.classList.toggle('reduce-motion',preferences.reducedMotion);savePrefs();});
-  $('setting-sound').addEventListener('change',toggleSound);
+  score.bindSettings();
   $('export-save').addEventListener('click',()=>{save();if(window.webkit?.messageHandlers?.sisyphus){window.webkit.messageHandlers.sisyphus.postMessage({action:'export',key:SAVE_KEY});return;}const blob=new Blob([serialize(state,Date.now())],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`永恒之坡${tutorialPreview?'-新手体验':''}-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('旅程已打包为存档。');});
   $('import-save').addEventListener('click',()=>{if(window.webkit?.messageHandlers?.sisyphus){window.webkit.messageHandlers.sisyphus.postMessage({action:'import',key:SAVE_KEY});return;}$('import-file').click();});
   $('import-file').addEventListener('change',async event=>{
@@ -315,16 +326,14 @@ function settings() {
   $('reset-save').addEventListener('click',()=>{openModal('<h2>重新从山脚出发？</h2><p>这会清除当前浏览器里的全部进度，包括星火与永久加点。建议先导出存档。</p><div class="setting-actions"><button class="secondary" id="cancel-reset">保留这段旅程</button><button class="danger" id="confirm-reset">清除进度，重新开始</button></div>');$('cancel-reset').addEventListener('click',settings);$('confirm-reset').addEventListener('click',()=>{clearTimeout(fallTimer);clearTimeout(closeFallTimer);state=createState(Date.now());pendingDialogues=[];rotation=0;alignRig();shownCycle=-1;oldHeight=0;fallActive=false;$('fall-overlay').hidden=true;$('scene').classList.remove('falling');lastFrame=Date.now();save();switchTab('training');updateUI();$('modal').close();toast('新的一天，新的第一步。');});});
 }
 $('settings').addEventListener('click',settings);
-function chime(frequency,duration=.15) {if(!soundEnabled||!audioContext)return;const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type='sine';osc.frequency.value=frequency;gain.gain.setValueAtTime(.045,audioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+duration);osc.connect(gain);gain.connect(audioBus);osc.start();osc.stop(audioContext.currentTime+duration+.03);}
-async function toggleSound() {
-  try {
-    if(!audioContext){const Context=window.AudioContext||window.webkitAudioContext;if(!Context)throw Error();audioContext=new Context();audioBus=audioContext.createGain();audioBus.gain.value=0;audioBus.connect(audioContext.destination);for(const hz of [130.81,196,261.63]){const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type='sine';osc.frequency.value=hz;gain.gain.value=.015;osc.connect(gain);gain.connect(audioBus);osc.start();}}
-    await audioContext.resume();soundEnabled=!soundEnabled;audioBus.gain.setTargetAtTime(soundEnabled?.4:0,audioContext.currentTime,.4);
-    $('sound').setAttribute('aria-pressed',String(soundEnabled));$('sound').setAttribute('aria-label',soundEnabled?'关闭声音':'开启声音');$('sound').title=soundEnabled?'关闭声音':'开启声音';$('sound').querySelector('.sound-off').hidden=soundEnabled;if($('setting-sound'))$('setting-sound').checked=soundEnabled;
-  }catch{toast('当前浏览器暂不支持声音，仍可正常游玩。');}
+function chime(frequency,duration=.15) {
+  score.effect((ctx,bus)=>{
+    const osc=ctx.createOscillator(),gain=ctx.createGain(),t=ctx.currentTime;
+    osc.frequency.value=frequency;gain.gain.setValueAtTime(.045,t);
+    gain.gain.exponentialRampToValueAtTime(.001,t+duration);
+    osc.connect(gain);gain.connect(bus);osc.start(t);osc.stop(t+duration+.03);
+  });
 }
-$('sound').addEventListener('click',toggleSound);
-
 function showOffline(offline) {
   if(!offline||!getFeatures(state).auto)return;
   const seconds=offline.processedSeconds??offline.seconds??0;
@@ -343,8 +352,8 @@ function showOffline(offline) {
 }
 document.addEventListener('visibilitychange',()=>{
   if(backgroundRunning()){hiddenSnapshot=null;save();return;}
-  if(document.hidden){hiddenSnapshot=serialize(state,Date.now());clearTimeout(fallTimer);clearTimeout(closeFallTimer);save();if(audioContext&&soundEnabled)audioBus.gain.setTargetAtTime(0,audioContext.currentTime,.3);}
-  else {const result=loadState(hiddenSnapshot||serialize(state,Date.now()),Date.now());hiddenSnapshot=null;clearTimeout(fallTimer);clearTimeout(closeFallTimer);fallActive=false;$('scene').classList.remove('falling');$('fall-overlay').hidden=true;state=result.state;shownCycle=-1;oldHeight=state.height;lastFrame=Date.now();alignRig();updateUI();if(audioContext&&soundEnabled)audioBus.gain.setTargetAtTime(.4,audioContext.currentTime,.3);showOffline(result.offline);checkFall();save();}
+  if(document.hidden){hiddenSnapshot=serialize(state,Date.now());clearTimeout(fallTimer);clearTimeout(closeFallTimer);save();}
+  else {const result=loadState(hiddenSnapshot||serialize(state,Date.now()),Date.now());hiddenSnapshot=null;clearTimeout(fallTimer);clearTimeout(closeFallTimer);fallActive=false;$('scene').classList.remove('falling');$('fall-overlay').hidden=true;state=result.state;shownCycle=-1;oldHeight=state.height;lastFrame=Date.now();alignRig();updateUI();showOffline(result.offline);checkFall();save();}
 });
 window.addEventListener('pagehide',save);
 window.addEventListener('beforeunload',save);
@@ -357,6 +366,7 @@ function placeStone({x,y,angle}){
   pet.syncAnimation();
 }
 function alignRig(){
+  appearance.resetCombat();
   appearance.resetReaction();
   // Loading a save or settling offline isn't a physical step.
   motionHeight=state.height;
@@ -372,7 +382,7 @@ function animateRig(seconds) {
   }
   motionHeight=state.height;motionCycle=state.cycle;
   if(pet.napping||state.paused||state.awaitingAscension||fallActive||(document.hidden&&!backgroundRunning()))return;
-  if(motionReduced()){manualStepQueued=false;manualMotionUntil=rollPending=press=pressVelocity=0;return;}
+  if(motionReduced()){appearance.resetCombat();manualStepQueued=false;manualMotionUntil=rollPending=press=pressVelocity=0;return;}
   const manual=!getFeatures(state).auto,previousPhase=gaitPhase;
   if(manual&&!manualMotionUntil){press=pressVelocity=0;return;}
   const dt=Math.min(seconds,.25);
@@ -405,6 +415,8 @@ function advanceFrame() {
     if(!fallActive&&now-lastAutoTraining>=2000){lastAutoTraining=now;const result=runAutoTraining(state,preferences.automation);if(result.purchased)save();}
     if(!fallActive&&state.awaitingAscension){checkFall(now);serviceFall(now);}
     animateRig(elapsed);
+    if(!pet.active)mountainArt.frame(performance.now(),{progress:state.height/getMountain(state).height,phase:gaitPhase,
+      paused:state.paused||fallActive||state.awaitingAscension||$('modal').open||document.hidden,reduced:motionReduced()});
     if(appearance.laughing&&appearance.tickLaugh(motionReduced()))pet.syncAnimation();
     if(pet.active)pet.frame(performance.now(),gaitPhase);
     worldUI?.positionActor();

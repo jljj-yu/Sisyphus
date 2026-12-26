@@ -35,8 +35,8 @@ export function createHumanAnimator(person){
     if(side==='back')torso.before(nodes.arm,nodes['arm-shade'],nodes.hand,fingers);
     limbs[side]=nodes;
   }
-  return (phase,extra=0,ground=null,fall=null)=>{
-    const pose=samplePusher(phase,extra,ground,fall);
+  return (phase,extra=0,ground=null,fall=null,combat=null)=>{
+    const pose=samplePusher(phase,extra,ground,fall,combat);
     torso.setAttribute('transform',`translate(${pose.dx} ${pose.dy-6}) rotate(${pose.lean} ${pose.pivot.join(' ')})`);
     for(const {id,hip,knee,ankle,planted,tilt} of pose.legs){
       const n=limbs[id],front=id==='front';

@@ -125,7 +125,46 @@ function meteor(ctx, time, width, height, scale) {
   ctx.restore();
 }
 
-function paint(ctx, sky, time, width, height) {
+// A thin wash of broken brushstrokes at two different depths. Bake each
+// vapour bank once. Both move with the climb and drift when the wind blows.
+export function createMist(theme){
+  const {kind,motes,palette,birds}=planSky(theme);
+  const stars=kind==='star',clear=stars||kind==='page'||kind==='lantern';
+  const banks=clear?[]:[0,1].map(row=>{
+    const cloud=document.createElement('canvas');
+    cloud.width=600;cloud.height=136;
+    const c=cloud.getContext('2d');
+    const hue=kind==='dust'?'#ffd9af':kind==='snow'?'#eff6ff':palette.chromeInk;
+    const wash=c.createRadialGradient(0,0,0,0,0,1);
+    wash.addColorStop(0,hue+'bf');wash.addColorStop(.35,hue+'8b');wash.addColorStop(1,hue+'00');
+    c.fillStyle=wash;
+    for(let i=0;i<56;i++){
+      const a=motes[(i+row*4)%motes.length],b=motes[(i*7+row)%motes.length];
+      const w=18+90*a.y,h=(.055+b.y*.27)*w;
+      const x=120+355*(.5+.48*Math.sin(i*2.41+row)),y=73+13*Math.cos(x*.037+row)+24*(b.x-.5);
+      c.save();c.translate(x,y);c.scale(w,h);c.globalAlpha=.14+.28*a.x;
+      c.fillRect(-1,-1,2,2);c.restore();
+    }
+    return cloud;
+  });
+  return function draw(c,time,w,h,travel,pet=false){
+    const view=Math.max(w,h*.95);
+    c.save();
+    for(let i=0;i<banks.length;i++){
+      const width=view*(i?.61:.84),range=w+width;
+      const y=h*(i?.61:.405)+Math.sin(time*.16)*h*.019;
+      const v=wrap((i?.46:1.08)+time*(i?.022:.011)-travel*(i?.00024:.00011));
+      c.globalAlpha=(i?.26:.18)*(pet?.84:1);
+      c.drawImage(banks[i],v*range-width,y-width*.112,width,width*.225);
+    }
+    if(pet){
+      if(birds)swallows(c,time,w,h,.61,.86);
+      if(stars)meteor(c,time,w,h,.55);
+    }
+    c.restore();
+  };
+}
+function paint(ctx, sky, time, width, height, mist, travel) {
   const { kind, motes, palette } = sky;
   const scale = Math.max(.8, Math.min(1.4, Math.min(width, height) / 710));
   const cover = Math.max(width / 1000, height / 650);
@@ -134,10 +173,12 @@ function paint(ctx, sky, time, width, height) {
   const ascending = kind === 'lantern' || kind === 'seed';
   const seconds = snow ? 24 : ascending ? 49 : 35;
   ctx.clearRect(0, 0, width, height);
+  mist(ctx,time,width,height,travel);
   for (let i = 0; i < amount; i++) {
     const m = motes[i], t = time * m.speed, size = m.depth * scale;
     const wobble = Math.sin(t * .65 + m.turn);
-    const u = star ? m.x : wrap(m.x + t * (dust ? .038 : .009) * m.depth + wobble * .014);
+    const drift = travel * m.depth * (star ? .000075 : .00052);
+    const u = wrap(m.x - drift + (star ? 0 : t * (dust ? .038 : .009) * m.depth + wobble * .014));
     const v = star ? m.y : dust ? .14 + m.y * .7 + wobble * .013 :
       wrap(m.y + (ascending ? -1 : 1) * t * m.depth / seconds);
     const x = u * width, y = v * height * .78;
@@ -178,17 +219,16 @@ function paint(ctx, sky, time, width, height) {
   ctx.globalAlpha = 1;
 }
 
-export function createAtmosphere() {
-  const scene = document.querySelector('#scene-art');
+export function createAtmosphere(scene=document.querySelector('#scene-art')) {
   const canvas = document.createElement('canvas');
   canvas.id = 'mountain-atmosphere';
   canvas.setAttribute('aria-hidden', 'true');
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:78%;pointer-events:none;user-select:none';
   const ctx = canvas.getContext('2d');
   if (!ctx || !scene) return { update() {}, frame() {} };
-  scene.insertBefore(canvas, scene.querySelector('.scene-vignette'));
+  scene.insertBefore(canvas, scene.querySelector('.scene-vignette')||scene.querySelector('#mountain-road-art'));
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let sky, current, paused, speed = 1, time = 0, last = null, dirty = true;
+  let sky, current, mist, paused, speed = 1, time = 0, last = null, dirty = true;
   let width = 0, height = 0, resize = true;
   new ResizeObserver(() => { resize = true; }).observe(scene);
   document.addEventListener('visibilitychange', () => { last = null; });
@@ -197,6 +237,7 @@ export function createAtmosphere() {
     if (next !== current) {
       current = next;
       sky = planSky(current);
+      mist = createMist(current);
       time = 0; dirty = true; last = null;
     }
     speed = winds[routeKind] ?? 1;
@@ -221,12 +262,12 @@ export function createAtmosphere() {
     if (!width || !height) return;
     // Render a still on first load/resize even for reduced motion. Never catch
     // up the atmospheric clock after a pause, hidden tab or desktop companion.
-    const frozen = paused || reduced.matches || document.body.classList.contains('reduce-motion');
+    const frozen = paused || scene.trailFrozen || reduced.matches || document.body.classList.contains('reduce-motion');
     if (frozen) last = null;
     if (!dirty && (frozen || (last !== null && now - last < 49))) return;
     if (last !== null) time += Math.min(100, Math.max(0, now - last)) * .001 * speed;
     if (!frozen) last = now;
-    paint(ctx, sky, time, width, height);
+    paint(ctx, sky, time, width, height, mist, scene.trailTravel||0);
     dirty = false;
   }
   return { update, frame };

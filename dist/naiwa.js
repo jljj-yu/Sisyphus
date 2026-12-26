@@ -157,10 +157,10 @@ export function createNaiwaAnimator(root,p='skin'){
   const transform=(el,value)=>el.setAttribute('transform',value);
   const opacity=(el,t)=>el.setAttribute('opacity',Math.max(0,Math.min(1,t)));
   let lockedPhase=null;
-  return (phase,extra=0,ground=null,ms=-1,still=false,portrait=false,fall=null)=>{
+  return (phase,extra=0,ground=null,ms=-1,still=false,portrait=false,fall=null,combat=null)=>{
     const laughing=ms>=0&&ms<LAUGH_MS;
     lockedPhase=laughing?(lockedPhase??phase):null;
-    const pose=sampleNaiwa(phase,extra,ground,ms,still,portrait,lockedPhase??phase,fall);
+    const pose=sampleNaiwa(phase,extra,ground,ms,still,portrait,lockedPhase??phase,fall,combat);
     const {angle,base,sx,sy,limbs,wrap,beat,belly,grin,rock,fold,head,breath}=pose;
     figure.dataset.laughing=String(laughing);
     transform(body,`${move(base)} rotate(${angle}) scale(${sx} ${sy})`);
@@ -169,7 +169,7 @@ export function createNaiwaAnimator(root,p='skin'){
     const [bx,by]=pose.bellyCenter;
     opacity(palmShadow,pose.hug);
     transform(bib,`translate(${bx} ${by}) scale(${.94+.06*wrap+.032*belly} ${1-.044*belly}) translate(0 20)`);
-    const upset=fall?.drop||0,startle=fall?.surprise||0;
+    const upset=fall?.drop||combat?.hurt||0,startle=fall?.surprise||0;
     const fx=head[0]+4.45*(1-wrap)-.9*grin;
     const fy=head[1]-72.5+4.4*upset-2.7*grin-1.12*rock;
     const roll=-6.4*fold-2.9*grin+2*rock+10*upset;
@@ -181,10 +181,11 @@ export function createNaiwaAnimator(root,p='skin'){
     // voiced peak and settles to a much smaller smile during the inhale.
     const squint=Math.max(0,Math.min(1,(grin-.31)*3.2));
     const blink=portrait||still||fall||laughing?0:Math.exp(-(((phase-.62)/.018)**2));
-    const eyeH=Math.max(.06,1-grin*1.62-.94*blink-.33*upset+.14*startle);
+    const squish=combat?.45*combat.brace+.3*combat.crouch+.41*combat.hurt:0;
+    const eyeH=Math.max(.06,1-grin*1.62-.94*blink-.33*upset+.14*startle-squish);
     transform(eyes,`scale(1 ${eyeH})`);
     for(const pupil of pupils)transform(pupil,`translate(${.89*(1-wrap)-.42*upset} ${.59*(1-wrap)+.83*upset-.84*startle})`);
-    const frown=fall?.release||0;
+    const frown=fall?.release||combat?.hurt||0;
     opacity(browLine,upset);
     const half=7.9-4*frown,curve=10.8-5.2*frown-1.3*upset;
     smile.setAttribute('d',`M${-half} 9 Q0 ${curve} ${half} 9 Q0 ${curve+1.75+5*startle} ${-half} 9Z`);

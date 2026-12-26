@@ -54,7 +54,7 @@ final class LocalAssetServer {
         guard file.path.hasPrefix(root.path + "/"), let data = try? Data(contentsOf: file) else {
             respond(connection, status: "404 Not Found", data: Data("Not found".utf8)); return
         }
-        let types = ["html":"text/html; charset=utf-8", "js":"text/javascript; charset=utf-8", "mjs":"text/javascript; charset=utf-8", "css":"text/css; charset=utf-8", "svg":"image/svg+xml", "png":"image/png", "webp":"image/webp", "woff2":"font/woff2", "json":"application/json; charset=utf-8", "txt":"text/plain; charset=utf-8"]
+        let types = ["mp3":"audio/mpeg", "html":"text/html; charset=utf-8", "js":"text/javascript; charset=utf-8", "mjs":"text/javascript; charset=utf-8", "css":"text/css; charset=utf-8", "svg":"image/svg+xml", "png":"image/png", "webp":"image/webp", "woff2":"font/woff2", "json":"application/json; charset=utf-8", "txt":"text/plain; charset=utf-8"]
         respond(connection, status: "200 OK", data: data, mime: types[file.pathExtension] ?? "application/octet-stream", head: parts[0] == "HEAD")
     }
     private func respond(_ connection: NWConnection, status: String, data: Data, mime: String = "text/plain", head: Bool = false) {

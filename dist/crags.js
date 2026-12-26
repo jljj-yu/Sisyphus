@@ -4,6 +4,8 @@
 import {cragArt} from './crag-art.js';
 import {CRAGS,CRAG_BOND,cragsOpen,cragWins,cragTarget,chooseBond} from './crag-hunt.js';
 import {getMountain} from './engine.js';
+import {approachPlan,foeBeat} from './foe-motion.js';
+import {sampleRoadAt} from './terrain.js';
 import {STONE} from './push-motion.js';
 const book='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 3 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-4-1-7 0-10 2v15M5 9l4 1m6 0 4-1"/></svg>';
 const gem='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 14 12 4l11 2 6 9-14 14Z" fill="#c98e4d" stroke="#5e4032" stroke-width="2"/><path d="m4 14 9-9 9 2-10 7 3 13Z" fill="#fff1ad"/><path d="m12 14 11-8 5 9-13 13Z" fill="#eda85c"/><path d="m12 14 11-8 5 9Z" fill="#ffda79"/></svg>';
@@ -47,28 +49,52 @@ function updateJournal(el,h){
   if(h.bond)text(el.querySelector('.crag-tip'),CRAGS[h.bond].name+'与你同行，点其他已解锁的山怪可换伴。');
 }
 
-// World-space anchor in the current window, including the cover crop of a
-// portrait display. Use the open sky on the far side when near the summit.
-export function cragPlacement({w,h,x,y,r,pet,elite}){
-  if(pet){
-    const side=x>w*.644;
-    return {x:w*(side?.168:.83),y:h*(side?.564:.441),size:w*(elite?.14:.122),side};
+// Prefer a patch of real road. On cramped screens a grounded spirit can
+// stand on a rock outcrop above the trail instead of covering the traveller.
+export function cragPlacement({w,h,x,y,r,pet,elite,kind,seed=0,level=0,n=0,road}){
+  const {lane,rise,tempo}=approachPlan(seed,level,n);
+  const narrow=!pet&&w<=600,short=!pet&&h<=560;
+  const unit=pet?clamp(w*.131,41,70):clamp(Math.min(w*.083,h*.125),narrow||short?56:70,112);
+  const size=unit*(elite?1.1:1)*(narrow&&h<720?.9:1);
+  const airborne=kind==='ember'||kind==='star';
+  const half=size*.5;
+  const margin=pet?half+14:Math.max(59,half+16);
+  const compact=narrow&&h<=720;
+  const left=pet?w*.18+half:narrow?margin:short?Math.max(margin,Math.min(214,w*.3)):Math.max(margin,w*.18);
+  const right=w-margin;
+  const minForward=x+r+half+(pet?9:14);
+  const maxBehind=x-2.91*r-half-7;
+  const maxLeap=pet?w*.44:w*.349;
+  const ahead=right>=minForward,behind=maxBehind>=left;
+  // A flanker can appear downhill where there is room to clear the cloak.
+  // On short phones the slope readout and assist button occupy the low right.
+  const side=compact?x>=w*.42:behind?(!ahead||tempo>.77):!ahead&&x>w*.51;
+  const lo=side?Math.max(left,maxBehind-maxLeap):Math.max(left,minForward);
+  const hi=side?Math.min(right,maxBehind):Math.min(right,minForward+maxLeap);
+  const fallback=side?left+Math.max(0,Math.min(w*.34,x-r-half)-left)*lane:
+    right-Math.max(0,right-Math.max(w*.74,x+r+half))*lane;
+  const fly=airborne?size*(.23+.73*rise):0;
+  function sample(px){
+    const slope=road?.(px);
+    const base=(slope?.y??y+r+(x-px)*.32)-size*.43;
+    const ceiling=pet?h*.315+half:short?half+100:
+      narrow?(compact?Math.min(h*.51,291):Math.min(h*.44,315)):half+((px>w-272||px<365)?Math.min(293,h*.37):135);
+    const floor=pet?h*.807-half:h-half-(narrow?144:short?86:110);
+    const top=Math.min(ceiling,floor);
+    const above=y-r-size*(.87+.31*rise);
+    const pad=lo>hi?Math.min(floor,above):floor;
+    const perch=base>pad||base<top;
+    const py=clamp(Math.min(base,pad)-fly-(perch?rise*size*.38:0),top,floor);
+    return {x:px,y:py,side,size,perch:perch&&!airborne,pitch:perch||airborne?0:slope?.angle||0,tempo};
   }
-  const narrow=w<=600,short=h<=560;
-  const size=clamp(Math.min(w*.075,h*.11),narrow||short?60:70,102)*(elite?1.13:1);
-  if(!narrow&&(short||(w<=930&&h<=700)))return {x:w*.258,y:h*.462,size:Math.min(size,h*.17),side:true};
-  if(narrow){
-    const side=x>w*.585;
-    const compact=h<=720;
-    const top=compact?Math.min(h*.51,291):Math.min(h*.44,315);
-    return {x:side?65:w-65,y:clamp(y-r-size*.95,top,Math.max(top,h-159)),size:compact?size*.88:size,side};
+  const spot=sample(lo<=hi?lo+(hi-lo)*lane:fallback);
+  // When an endpoint crosses the HUD, try the inside edge of the same
+  // stretch of road. Never snap to a different side to find a foothold.
+  if(spot.perch&&hi>lo&&road){
+    const near=sample(side?hi:lo);
+    if(!near.perch)return near;
   }
-  const ahead=x+Math.max(2.3*size,r*3.2);
-  const side=ahead>w-90||(ahead>w-295&&x>w*.53);
-  const px=side?x-Math.max(3.15*size,4.65*r):ahead;
-  const py=y-Math.max(size*(side?1.12:1.75),r*(side?1.65:2.7));
-  const top=!side&&px>w-295?300+size*.5:166;
-  return {x:clamp(px,w*.32,w-90),y:clamp(py,top,h-117),size,side};
+  return spot;
 }
 
 export function createCrags({getState,getPet,openModal,save,onPush,blocked,reduced,onChime}){
@@ -76,7 +102,7 @@ export function createCrags({getState,getPet,openModal,save,onPush,blocked,reduc
   const trail=document.createElement('div');
   trail.className='crag-scene';trail.hidden=true;
   trail.innerHTML=`<button type="button" class="crag-foe" aria-label="击打山怪">
-    <i class="crag-ring"></i>${shelf}<span class="crag-drawing" aria-hidden="true"></span></button>
+    <i class="crag-ring"></i>${shelf}<span class="crag-stage"><span class="crag-drawing" aria-hidden="true"></span></span></button>
     <button id="crag-launch" type="button" title="翻开山怪志" aria-label="打开山怪志">
       <span class="crag-caption">${book}<span></span></span>
       <span class="crag-health"><i></i></span>
@@ -147,7 +173,8 @@ export function createCrags({getState,getPet,openModal,save,onPush,blocked,reduc
     animate(sparks,[{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'scale(.93)',offset:.23},{opacity:0,transform:'scale(1.3)'}],{duration:315,delay:ms,fill:'both'},true);
     const dir=p.side?-1:1;
     for(const a of drawing.getAnimations())a.cancel();
-    const recoil=`translate(${dir*(hit.critical?15:7)}%,-6%) rotate(${dir*9}deg)`;
+    foeBeat(drawing,hit.kind,hit.critical?'heavy':'hit',ms);
+    const recoil=`translate(${dir*(hit.critical?6:3)}%,-2%) rotate(${dir*4}deg)`;
     animate(drawing,[{transform:'none',opacity:1},{transform:recoil,opacity:.72,filter:'brightness(1.75)'},{transform:hit.won?'translateY(-24%) scale(.4)':'none',opacity:hit.won?0:1}],{delay:ms,duration:hit.won?365:245,fill:hit.won?'both':'none'});
     for(const a of damage.getAnimations())a.cancel();
     text(damage,(assisted?CRAGS[bond].gift+' ':hit.critical?'重击 ':'')+'−'+hit.damage);
@@ -179,20 +206,41 @@ export function createCrags({getState,getPet,openModal,save,onPush,blocked,reduc
     if(!m)return;
     const view=pet?shell.getBoundingClientRect():{left:0,top:0,width:innerWidth,height:innerHeight};
     const bx=m.e-view.left,by=m.f-view.top,r=STONE.radius*Math.hypot(m.a,m.b);
-    const target=cragTarget(s,getMountain(s).theme),resting=h.rest>0;
+    const theme=getMountain(s).theme,target=cragTarget(s,theme),resting=h.rest>0;
     const waitTarget=resting?(previous||target):target;
-    const p={...cragPlacement({w:view.width,h:view.height,x:bx,y:by,r,pet,elite:waitTarget.elite}),bx,by,r};
+    const layer=stone.ownerSVGElement?.getScreenCTM();
+    const road=layer?.a?px=>{
+      const point=sampleRoadAt((view.left+px-layer.e)/layer.a,theme,pet?'pet':'main');
+      return {y:point.y*layer.d+layer.f-view.top,angle:point.angle};
+    }:null;
+    const p={...cragPlacement({w:view.width,h:view.height,x:bx,y:by,r,pet,road,seed:s.routes.seed,level:s.cycle,...waitTarget}),bx,by,r};
     trail.style.left=p.x.toFixed(2)+'px';trail.style.top=p.y.toFixed(2)+'px';
     trail.style.setProperty('--size',p.size.toFixed(2)+'px');
+    trail.style.setProperty('--ridge-pitch',p.pitch.toFixed(2)+'deg');
+    trail.style.setProperty('--pace',(1.44+p.tempo*.64).toFixed(2)+'s');
+    trail.classList.toggle('crag-perch',p.perch);
     const id=waitTarget.kind,info=CRAGS[id],title=(waitTarget.elite?'精英 · ':'')+info.name;
     const weak=target.weak&&!resting;
     const key=[target.n,target.hp,weak,resting,s.paused,reduced(),title,h.bond,mode,p.side].join('/');
     if(lastChanged!==key||!stamp){
       lastChanged=key;
+      if(!resting&&stamp===id+target.n&&trail.classList.contains('crag-far')!==p.side&&!s.paused&&!reduced()){
+        // The summit can leave too little road ahead. Re-enter from the
+        // downhill side without crossing the actor, the controls or the rock.
+        animate(trail,[{opacity:0,translate:p.side?'-18% -28%':'18% -28%'},{opacity:1,translate:'none'}],
+          {duration:270,easing:'ease-out'});
+      }
       if(!resting&&stamp!==id+target.n){
-        stamp=id+target.n;
+        stamp=id+target.n;trail.dataset.kind=id;
         drawing.getAnimations?.().forEach(a=>a.cancel());
         drawing.innerHTML=cragArt(id,target.elite);
+        if(!s.paused&&!reduced()){
+          const dx=p.side?-1:1;
+          const land=id==='moss'||id==='frost';
+          animate(drawing,[{transform:`translate(${dx*46}%,-${land?44:82}%) rotate(${dx*17}deg)`,opacity:0},
+            {transform:land?'scale(1.08,.9)':'translateY(4%)',opacity:1,offset:.66},
+            {transform:'none',opacity:1}],{duration:land?420:540,easing:'ease-in-out'});
+        }
         leaving='';
       }
       trail.classList.toggle('crag-weak',weak);

@@ -177,17 +177,25 @@ export function createWildlife(){
     }
     paused=stop||reduce.matches||document.body.classList.contains('reduce-motion');
   }
-  let jump=0;
+  let jump=0,travel=null;
   function frame(now){
-    if(!kind||!origin||document.hidden||(paused&&!dirty)||(!dirty&&now-last<39))return;
+    if(!kind||!origin||document.hidden||(!dirty&&now-last<39))return;
+    const scene=layer.parentNode,current=scene.trailTravel||0;
+    const frozen=paused||scene.trailFrozen;
+    const shift=travel===null||dirty?0:Math.max(0,current-travel);
+    travel=current;
+    if(frozen&&!dirty){last=0;return;}
     const dt=last?Math.min(75,now-last)/1000:0;
     last=now;dirty=false;
-    if(!paused){
+    if(!frozen){
+      // The resting hare keeps its paws planted on the passing ledge.
+      const slip=Math.min(shift,dt*175);
+      x-=slip;
       time+=dt;
       if(x-front<60)moving=true;
       if(moving){
         jump+=dt*2.45;
-        x+=dt*105;
+        x+=dt*105+slip;
         if(x-front>193&&jump%1<.17){moving=false;jump=0;}
       }
     }

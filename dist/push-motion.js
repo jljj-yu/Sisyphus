@@ -29,9 +29,9 @@ export function pressure(phase,extra=0){
     back:28-2.8*grip+2.7*Math.sin(step-.83)+extra*1.8};
 }
 
-export function gripPoint(degrees){
+export function gripPoint(degrees,combat){
   const a=degrees*DEG;
-  return [STONE.x-STONE.radius*Math.cos(a),STONE.y-STONE.radius*Math.sin(a)];
+  return [STONE.x+(combat?.x||0)-STONE.radius*Math.cos(a),STONE.y+(combat?.y||0)-STONE.radius*Math.sin(a)];
 }
 
 // Return the terrain in the same local frame as the limbs. The road bends
@@ -77,20 +77,34 @@ function freeArm(shoulder,far,upper,lower,fall,wrist,contact,angle){
   return {angle:angle+turn,contact:tip,wrist:end};
 }
 
-function humanArm(shoulder,angle,upper,lower,far,fall){
-  let contact=gripPoint(angle);
+// A last fraction of travel comes from a roll of the socket underneath
+// the clothing. Keep both the planted foot and the palm at their targets.
+function rollSocket(root,tip,reach){
+  const dx=tip[0]-root[0],dy=tip[1]-root[1],span=Math.hypot(dx,dy);
+  if(span<=reach-.01)return;
+  const excess=1-(reach-.01)/span;
+  root[0]+=dx*excess;root[1]+=dy*excess;
+}
+function humanArm(shoulder,angle,upper,lower,far,fall,combat){
+  let contact=gripPoint(angle,combat);
   let wrist=turnPoint([contact[0]-2.7,contact[1]+1.4],contact,angle);
   if(fall)({contact,wrist,angle}=freeArm(shoulder,far,upper,lower,fall,wrist,contact,angle));
+  if(combat)rollSocket(shoulder,wrist,upper+lower);
   const elbow=joint(shoulder,wrist,upper,lower,1);
   return {shoulder,elbow,wrist,contact,angle,upper,lower};
 }
 
-export function samplePusher(phase,extra=0,ground=null,fall=null){
+export function samplePusher(phase,extra=0,ground=null,fall=null,combat=null){
   const effort=pressure(phase,extra);
   const pivot=[-71,-31];
   let lean=2.15*effort.drive-.78*effort.bend;
-  const dx=.94*effort.transfer+.33*extra;
+  let dx=.94*effort.transfer+.33*extra;
   let dy=1.62*effort.bend-.34*extra;
+  if(combat){
+    dx+=combat.x-1.45*combat.drive+2.8*combat.crouch+3*combat.brace+2*combat.hurt;
+    dy+=5.8*combat.crouch+3.4*combat.drive+4*combat.brace+2*combat.hurt;
+    lean+=6.1*combat.drive-4.6*combat.hurt;
+  }
   if(fall){
     const goal=fall.turned?-56+20*fall.reach+30*fall.drop:-40-9*fall.surprise;
     lean+=(goal-lean)*fall.release;
@@ -100,8 +114,8 @@ export function samplePusher(phase,extra=0,ground=null,fall=null){
     const q=turnPoint(point,pivot,lean);
     return [q[0]+dx,q[1]+dy-6];
   };
-  const front=humanArm(attached([-43,-53]),effort.front,14.5,15.9,false,fall);
-  const back=humanArm(attached([-43.5,-56]),effort.back,16.3,17,true,fall);
+  const front=humanArm(attached([-43,-53]),effort.front,14.5,15.9,false,fall,combat);
+  const back=humanArm(attached([-43.5,-56]),effort.back,16.3,17,true,fall,combat);
   const legs=[[-68,'front'],[-74,'back']].map(([hipX,id],i)=>{
     // Match swing velocity to stance velocity at both ends of the step.
     const cycle=(phase+.035+i*.5)%1,planted=cycle<.7;
@@ -109,6 +123,7 @@ export function samplePusher(phase,extra=0,ground=null,fall=null){
     const swing=t*t*(3-2*t)-.3/.7*t*(2*t*t-3*t+1);
     const ankle=[planted?-51-42*t:-93+42*swing,planted?-2.65:-2.65-6*Math.sin(t*Math.PI)**2];
     const hip=attached([hipX,-31]);
+    if(combat)rollSocket(hip,ankle,47);
     const sole=ground?.(ankle[0],2.5,2.65);
     if(sole)ankle[1]+=ankleOffset(hip,ankle,47,sole.offset);
     const knee=joint(hip,ankle,23,24,-1);
@@ -119,19 +134,20 @@ export function samplePusher(phase,extra=0,ground=null,fall=null){
 
 // Rigid source parts, retained at their original aspect ratio. Every transform
 // below is a rotation and translation. Only the connecting cloth is redrawn.
-export function skinArms(r,load,attached,fall=null){
+export function skinArms(r,load,attached,fall=null,combat=null){
   const toRoad=([x,y])=>[r.contact[0]+(x-r.hand[0])*r.scale,(y-r.groundY)*r.scale];
   const toSource=([x,y])=>[r.hand[0]+(x-r.contact[0])/r.scale,r.groundY+y/r.scale];
   return ['back','front'].map(side=>{
     const spec=r.arm,far=side==='back';
     const shoulder=toRoad(attached(far?spec.farShoulder:spec.shoulder));
-    let angle=load[side]-spec.palmTilt,contact=gripPoint(load[side]);
+    let angle=load[side]-spec.palmTilt,contact=gripPoint(load[side],combat);
     let wrist=turnPoint([
       contact[0]+(spec.wrist[0]-spec.palm[0])*r.scale,
       contact[1]+(spec.wrist[1]-spec.palm[1])*r.scale
     ],contact,angle);
     const [upper,lower]=far?spec.farLengths:spec.lengths;
     if(fall)({contact,wrist,angle}=freeArm(shoulder,far,upper,lower,fall,wrist,contact,angle));
+    if(combat)rollSocket(shoulder,wrist,upper+lower);
     const elbow=joint(shoulder,wrist,upper,lower);
     return {side,angle,contact:toSource(contact),wrist:toSource(wrist),elbow:toSource(elbow),
       shoulder:toSource(shoulder),upper,lower};

@@ -1,5 +1,6 @@
 .trial-art {display:block;width:100%;height:100%;pointer-events:none}
 .trial-art .trial-charge {opacity:0}
+.trial-art .trial-swing{opacity:0;transform-origin:13px 52px}
 .trial-art .trial-body {transform-origin:50px 94px}
 .trial-art .trial-spark {animation:trial-glimmer 1.5s ease-in-out infinite alternate}
 .trial-art .trial-eyes {transform-box:fill-box;transform-origin:50% 53%;animation:trial-blink 5.4s ease-in-out infinite}
@@ -14,13 +15,65 @@
 .is-enraged .trial-art .trial-eyes path:first-child {fill:#ff743d}
 .is-winding .trial-art .trial-charge,.trial-art.is-winding .trial-charge {opacity:1;animation:trial-glimmer .3s ease-in-out infinite alternate}
 .is-winding .trial-art .trial-body,.trial-art.is-winding .trial-body {animation:trial-wind .6s ease-in-out infinite alternate}
-.is-hit .trial-art .trial-body,.trial-art.is-hit .trial-body {animation:trial-flinch .23s ease-out}
 @keyframes trial-glimmer {from{opacity:.34}to{opacity:1}}
 @keyframes trial-blink {0%,56%,61%,100%{transform:scaleY(1)}59%{transform:scaleY(.1)}}
 @keyframes trial-sway {from{transform:rotate(-2deg)}to{transform:rotate(3deg)}}
 @keyframes trial-breath {from{transform:translateY(0)}to{transform:translateY(-1.7px)}}
 @keyframes trial-turn {to{transform:rotate(360deg)}}
 @keyframes trial-wind {to{transform:translateX(-1px) skewX(-2deg) scaleY(.94)}}
-@keyframes trial-flinch {30%{transform:skewX(-2deg) scaleY(.93);filter:brightness(1.68)}}
 .trial-art-still g,.reduce-motion .trial-art g {animation:none!important}
 @media(prefers-reduced-motion:reduce){.trial-art g{animation:none!important}}
+/* Ground contact: y=94 of the -4..104 viewBox. Tilt the plate only,
+   never the text or hit area. The scout and its battle twin share scale. */
+#trial .tr-scout,#trial #tr-foe:not([data-tier=god]){transform:translate(-50%,-90.74%)}
+#trial .tr-scout{position:absolute;aspect-ratio:1;z-index:1;pointer-events:none;filter:drop-shadow(0 5px 4px #241a2488)}
+#trial .tr-scout>.trial-art,#trial #tr-foe:not([data-tier=god]) .trial-art{
+  transform:rotate(var(--ridge-pitch));transform-origin:50% 90.74%;overflow:visible
+}
+#trial :is(.tr-scout,#tr-foe:not([data-tier=god])):before{
+  content:"";position:absolute;left:10%;bottom:2%;height:14%;width:80%;background:radial-gradient(ellipse,#110f1bb5,transparent 68%);
+  transform:rotate(var(--ridge-pitch))
+}
+#trial :is(.tr-scout,#tr-foe):is([data-kind=ember],[data-kind=star]):before{display:none}
+#trial .tr-scout:is([data-kind=moss],[data-kind=frost]) .trial-body{animation:tr-bound .56s ease-in-out infinite}
+.trial-gauntlet{transform-origin:73px 56px}
+.trial-breath{transform-origin:46px 62px}
+.trial-snout{transform-origin:51px 53px}
+.trial-farwing{transform-origin:32px 53px}
+.trial-blade{transform-origin:25px 79px}
+#tr-foe .trial-blade{animation:tr-glide var(--pace) ease-in-out infinite}
+#tr-foe .trial-gauntlet{animation:tr-guardpaw var(--pace) ease-in-out infinite}
+#tr-foe .trial-mane{animation:tr-tussle var(--pace) ease-in-out infinite}
+#tr-foe .trial-snout{animation:tr-glare var(--pace) ease-in-out infinite}
+#trial :is(.tr-scout,#tr-foe) .trial-wing{animation:tr-sweep 1.12s ease-in-out infinite}
+#trial :is(.tr-scout,#tr-foe) .trial-farwing{animation:tr-sweep 1.12s -.07s ease-in-out infinite reverse}
+#trial :is(.tr-scout,#tr-foe) .trial-tail{animation:tr-flick var(--pace) ease-in-out infinite}
+#tr-foe.is-winding .trial-gauntlet{animation:tr-hoist .48s ease-out both}
+#tr-foe.is-winding .trial-blade{animation:tr-unsheathe .5s ease-out both}
+#tr-foe.is-winding .trial-breath{animation:tr-bellow .56s ease-in-out both}
+#tr-foe.is-winding[data-kind=frost] .trial-breath{animation:crag-point .52s ease-out both}
+#trial #tr-foe.is-winding .trial-wing{animation-duration:.43s}
+#tr-foe.is-winding.is-heavy .trial-charge{filter:drop-shadow(0 0 4px #ff6e24)}
+#tr-foe.is-winding.is-heavy .trial-charge path:first-child{stroke:#ff7a27;stroke-width:4}
+@keyframes tr-bound{0%,50%,100%{transform:none}25%,75%{transform:translateY(-2px) rotate(-2deg)}}
+@keyframes tr-glide{50%{transform:translate(1px,-4px) rotate(5deg)}}
+@keyframes tr-guardpaw{50%{transform:translate(-3px,-2px) rotate(6deg)}}
+@keyframes tr-tussle{50%{transform:rotate(7deg)}}
+@keyframes tr-glare{48%{transform:translateY(-4px) rotate(7deg)}}
+@keyframes tr-sweep{0%,100%{transform:rotate(-12deg)}45%{transform:rotate(16deg)}}
+@keyframes tr-flick{55%{transform:rotate(-15deg)}}
+@keyframes tr-hoist{to{transform:translate(2px,-11px) rotate(18deg)}}
+@keyframes tr-unsheathe{to{transform:translate(-4px,-5px) rotate(-9deg)}}
+@keyframes tr-bellow{to{transform:translateY(-2px) rotate(8deg)}}
+#trial.has-sheet :is(.tr-scout,#tr-foe) .trial-art g{animation-play-state:paused!important}
+
+/* On short screens the mountain name and the enemy share the space directly
+   below the route. Keep a single, readable mountain name to the left. */
+@media(max-width:680px){
+  #trial:not(.tr-divine-fight) #tr-foe-label[data-tier=boss] #tr-foe-name{font-size:17px;letter-spacing:0}
+  #trial:not(.tr-divine-fight) #tr-foe-label[data-tier=boss]{padding-inline:8px}
+}
+#trial.tr-tight-name[data-view=fight] #tr-place{max-width:min(39vw,245px)}
+#trial.tr-tight-name[data-view=fight] #tr-title{font-size:clamp(17px,3.9vw,26px);line-height:1.2;text-wrap:balance}
+#trial.tr-tight-name[data-view=fight] #tr-chapter,
+#trial.tr-tight-name[data-view=fight] #tr-distance{display:none}

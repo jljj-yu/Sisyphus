@@ -6,16 +6,16 @@ const radians=Math.PI/180;
 const degreesPerUnit=1/(STONE.radius*radians);
 
 // Camera travel compresses a whole mountain into a few hundred pixels.
-// Use the planted foot's travel in local rig units instead. A stance covers
-// 70% of the human gait cycle and 72% of the shorter character cycles.
+// The film character covers .66 of his height per push cycle. Other skins
+// plant for 72% of a cycle. Use the same arc length for the rolling stone.
 export function strideTurn(character,from,to){
-  const distance=character==='sisyphus'?42/.7:(SKIN_RIGS[character]?.gait?.stride??30)/.72;
+  const distance=character==='sisyphus'?STONE.radius*.66/.525:(SKIN_RIGS[character]?.gait?.stride??30)/.72;
   // Integrate a gentle surge at each weight transfer. This gives identical
   // net rotation at 30 or 120 Hz, including the phase wrap at the second foot.
   const period=4*Math.PI;
   const cycles=to-from+(to<from?1:0);
   const pulse=(Math.sin(period*from)-Math.sin(period*to))/period;
-  return distance*degreesPerUnit*(cycles+.26*pulse);
+  return distance*degreesPerUnit*(cycles+(character==='sisyphus'?0:.26*pulse));
 }
 
 // An extra tap during an existing step gives the stone a short forward impulse.

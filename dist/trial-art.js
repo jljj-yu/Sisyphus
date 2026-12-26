@@ -35,12 +35,23 @@ function guard(p){
     +plate('M7 23L19 39 17 45 13 38 17 58 10 50 21 69 12 67 24 82 28 57 22 32 20 38Z',dark)
     +plate('M7 23L9 42 14 52 10 35 16 41Z',cream)+gem(15,48,6,accent,ink)
     +pen('M13 57L21 66M8 31L14 40',accent,1.6);
-  return blade+mirror(blade);
+  return group('blade',blade)+mirror(group('blade',blade));
 }
 function lesser(p,mini){
   const sprite=cragArt(p.kind,mini);
   const body='<g class="crag-art">'+sprite.slice(sprite.indexOf('>')+1,-6)+'</g>';
   return mini?guard(p)+at(6,11,.88,body)+group('spark',flare(9,20,5)+flare(89,41,4,p.accent)):body;
+}
+// The elemental accent is revealed only during the actual attack. Its
+// leading edge sits on the uphill side of the projectile at release.
+function attackMark(p){
+  const cut={
+    moss:'M44 22Q9 36 -5 75L-4 60 -15 73Q2 29 44 22Z',
+    frost:'M-17 70L17 47 12 56 32 53 8 66 10 62Z M-9 53L7 41 3 49Z',
+    ember:'M-17 70Q-13 39 19 23L8 39 25 31Q3 51 -17 70Z M-18 55L-11 30 -7 39Z',
+    star:'M13 22Q10 46 -16 54Q4 54 9 78Q8 55 34 43Q10 48 13 22Z'
+  };
+  return group('swing',plate(cut[p.kind],p.core,cream,1.2)+flare(1,56,7)+flare(21,38,4,p.accent));
 }
 const guardians={};
 function render(kind,tier,theme,still){
@@ -54,7 +65,7 @@ function render(kind,tier,theme,still){
   const art=tier==='boss'?guardians[kind](p):lesser(p,tier!=='normal');
   const warning='<g class="trial-charge" opacity="0">'+pen('M6 60A45 45 0 0 1 94 40M95 53A45 45 0 0 1 82 82M17 81L8 73',gold,2.8)
     +pen('M1 52L14 47 3 40M97 35L85 43 99 48',cream,2.4)+flare(11,58,7,gold)+flare(84,16,6)+'</g>';
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="trial-art trial-art-${kind} trial-art-${tier}${still?' trial-art-still':''}" aria-hidden="true" focusable="false" viewBox="-4 -4 108 108" stroke-linejoin="round" stroke-linecap="round" stroke="none">${warning}${group('body',art)}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="trial-art trial-art-${kind} trial-art-${tier}${still?' trial-art-still':''}" aria-hidden="true" focusable="false" viewBox="-4 -4 108 108" stroke-linejoin="round" stroke-linecap="round" stroke="none">${warning}${group('body',art)}${still?'':attackMark(p)}</svg>`;
 }
 export function trialArt(kind,tier,theme){return render(kind,tier,theme,false);}
 export function trialPortrait(kind,tier,theme){return render(kind,tier,theme,true);}
@@ -121,7 +132,7 @@ guardians.moss = p=>{
     +plate('M17 67L20 68 23 75 18 72ZM35 68L43 65 39 76Z',cream,ink,1.3)
     +pen('M54 50L60 49 61 52 58 56 54 54 56 52M55 67L61 62M37 78L43 75',core,1.8)
     +plate('M30 79L35 88 43 80Z',gold,ink,1.7));
-  return nimbus(p)+pine+shell+arm+head+group('spark',flare(67,20,5)+flare(29,38,5)+flare(78,59,4));
+  return nimbus(p)+pine+shell+group('gauntlet',arm)+head+group('spark',flare(67,20,5)+flare(29,38,5)+flare(78,59,4));
 };
 function mirrorEye(p){return '<g transform="scale(-1 1)">'+iris(0,0,1,p)+'</g>';}
 
@@ -148,8 +159,8 @@ guardians.ember=p=>{
     +pen('M39 60L43 62 48 57M44 65L48 66 52 62M47 71L51 72 55 68',gold,1.6)
     +edge('M26 50L39 47 49 42 46 53 35 60Z',gold)+gem(37,53,6,accent,ink));
   return nimbus(p)
-    +edge('M34 58Q9 47 5 17L15 28 14 10 37 39Z',dark)
-    +plate('M11 30L25 46 19 40Z',bright)
+    +group('farwing',edge('M34 58Q9 47 5 17L15 28 14 10 37 39Z',dark)
+      +plate('M11 30L25 46 19 40Z',bright))
     +group('tail',edge('M47 69Q75 65 93 49Q95 64 75 72L96 69Q90 87 67 84L79 92 58 89 44 81Z',mid)
       +plate('M52 73L76 66 88 59 74 75 92 72Q81 86 57 79L68 87 48 79Z',bright)
       +pen('M62 77L78 78 84 76M62 72L72 70',light,2.3))
@@ -224,7 +235,7 @@ guardians.star=p=>{
     +plate('M63 46Q81 63 51 80L38 83 49 73 59 66 50 56Z',dark)
     +plate('M43 60Q67 70 38 82Q74 74 60 55L55 50 52 61Z',core)
     +pen('M54 70L60 68M53 75L58 73M62 46L65 54',light,1.7)
-    +head+crown
+    +group('snout',head+crown)
     +scale('M59 60L55 74 44 77 38 85 53 84 47 91 61 88 67 76 72 80 71 69Z',bright)
     +plate('M42 82L49 77 53 79ZM52 88L57 82 60 86Z',cream)
     +gem(63,74,6,accent,ink)
