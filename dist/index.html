@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eee5d3"><meta name="description" content="山会更高，而你会更强。一个关于推石、众神与永恒成长的原创挂机游戏。">
+  <title>永恒之坡 · Sisyphus</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="systems.css"><link rel="stylesheet" href="art-direction.css"><link rel="stylesheet" href="fonts/art-type.css"><link rel="stylesheet" href="olympian-ui.css"><link rel="stylesheet" href="journey-map.css"><link rel="stylesheet" href="pet.css"><link rel="stylesheet" href="equipment-ui.css"><link rel="stylesheet" href="growth-guidance.css"><link rel="stylesheet" href="appearance.css"><link rel="stylesheet" href="world-ui.css"><link rel="stylesheet" href="unlock-guide.css">
+  <link rel="stylesheet" href="scene-materials.css"><link rel="stylesheet" href="typography.css">
+  <link rel="stylesheet" href="mountain-art.css">
+  <link rel="stylesheet" href="letters.css">
+  <link rel="stylesheet" href="expedition.css">
+  <link rel="stylesheet" href="training-finish.css">
+  <link rel="stylesheet" href="folio-finish.css">
+  <link rel="stylesheet" href="ridge.css">
+  <link rel="stylesheet" href="crag-art.css"><link rel="stylesheet" href="crags.css">
+  <link rel="stylesheet" href="close-control.css">
+</head>
+<body class="intro-stage world-ui">
+<svg class="icon-defs" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5 19 19M19 5 5 19"/></symbol>
+<symbol id="i-fold" viewBox="0 0 24 24"><path d="M5 8.5 12 15.5 19 8.5"/></symbol>
+<symbol id="i-mountain" viewBox="0 0 24 24"><path d="m2 20 8-15 5 9 3-5 5 11H2Z"/><path d="m7 11 3 2 3-2"/></symbol>
+<symbol id="i-flame" viewBox="0 0 24 24"><path d="M13 2c2 6-4 6-2 11 2-1 3-3 3-5 5 4 6 7 3 11-3 4-10 3-12-1C1 10 9 8 9 4c2 1 3 3 3 4"/><path d="M12 15c-3 3-3 5 0 6 3-1 3-3 0-6Z"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 2.7 7.3L22 12l-7.3 2.7L12 22l-2.7-7.3L2 12l7.3-2.7L12 2Z"/></symbol>
+<symbol id="i-legs" viewBox="0 0 24 24"><path d="m10 3 4 5-5 6 2 6H5l-2-7 5-6-2-4M14 8l4 4 2 7h-5l-2-6"/></symbol>
+<symbol id="i-arms" viewBox="0 0 24 24"><path d="m4 13 3-8h5l1 4-4 1-1 4c6-6 12-3 12 2 0 6-13 6-17 1l1-4Z"/><path d="m8 5 1-2h3"/></symbol>
+<symbol id="i-stone" viewBox="0 0 24 24"><path d="m7 3 9-1 6 8-3 10-11 2-6-7 1-8 4-4Z"/><path d="m7 3 1 8 7 6 4 3M8 11l9-3 5 2M8 11l-6 4"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="m14 2-11 12h8l-1 8 11-13h-8l1-7Z"/></symbol>
+<symbol id="i-wing" viewBox="0 0 24 24"><path d="M4 20C4 9 12 4 22 3c-2 9-5 16-15 15M6 16 17 7M12 6l-1 6M17 11l-6 1"/></symbol>
+<symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 20C-1 5 13 2 21 3c2 15-7 18-16 17Zm0 0L17 7M11 13V7m0 6h6"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 2 9 4v6c0 5-5 8-9 10-4-2-9-5-9-10V6l9-4Z"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="m10 2-1 3-3 1-3 4 2 3-1 4 4 3 4-1 3 2 4-3v-4l2-3-2-4-4-1-2-3h-3Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9c0-4 7-4 6 0-.5 2-3 2-3 5m0 3v.1"/></symbol>
+<symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4V9Zm12-1c3 2 3 6 0 8m3-11c5 4 5 10 0 14"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m8 4 12 8-12 8V4Z"/></symbol>
+<symbol id="i-boots" viewBox="0 0 24 24"><path d="M5 3h7v9l7 3 2 3v3H3v-5l2-4V3Z"/><path d="M3 18h18M8 6h4M8 9h4"/></symbol>
+<symbol id="i-glove" viewBox="0 0 24 24"><path d="M7 21 3 13l2-2 3 3V5c0-2 3-2 3 0V3c0-2 3-2 3 0v3c0-2 3-2 3 0v2c0-2 3-2 3 0v7l-3 6H7Z"/></symbol>
+<symbol id="i-garment" viewBox="0 0 24 24"><path d="m8 3-6 4 3 5 3-2v11h8V10l3 2 3-5-6-4c0 4-8 4-8 0Z"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 5v3"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 8M4 3v7h7"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L20 5"/></symbol>
+</defs></svg>
+<div class="shell">
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="永恒之坡首页"><span class="brand-mark"><img src="art/app-mark.svg" alt=""></span><span><strong>永恒之坡</strong><small>S I S Y P H U S</small></span></a>
+    <div class="top-tag">一块石头，一场永恒。<span class="version">原型 0.8.0</span></div>
+    <div class="top-actions"><button class="icon-button" id="letters-launch" hidden aria-label="山间来信，写信或读信" title="山间来信"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7l10-5 10 5v13H2zM2 7l10 7 10-7M2 20l7.6-7.5M22 20l-7.6-7.5"/></svg></button><button class="icon-button" id="pet-launch" data-feature="auto" hidden aria-label="进入桌宠模式" title="桌宠模式"><svg viewBox="0 0 24 24"><path d="M3 4h18v13H3zM8 21h8M12 17v4M7 13l4-6 3 4 2-2 3 4"/></svg></button><button class="icon-button" id="sound" aria-label="开启声音" aria-pressed="false" title="开启声音"><svg><use href="#i-volume"/></svg><span class="sound-off"></span></button><button class="icon-button" id="help" aria-label="玩法指南" title="玩法指南"><svg><use href="#i-help"/></svg></button><button class="icon-button" id="settings" aria-label="设置" title="设置"><svg><use href="#i-settings"/></svg></button></div>
+  </header>
+  <main>
+    <div class="journey-heading" data-feature="training" hidden><div><span class="eyebrow">山路手记</span><h1>今天，也向上走。</h1></div><div class="wallets"><div class="wallet"><span class="currency-icon"><svg><use href="#i-flame"/></svg></span><div><span class="stat-label">毅力 <span class="hint" title="自动攀登和手动推石均可获得，用于本轮升级。">本轮资源</span></span><strong id="power">30</strong></div><small id="power-rate">+1.0 / 秒</small></div><div class="wallet sparks" data-feature="eternal" hidden><span class="currency-icon"><svg><use href="#i-star"/></svg></span><div><span class="stat-label">星火 <span class="hint" title="每次滚落后获得，用于永久成长。">永久资源</span></span><strong id="sparks">0</strong></div><small id="cycle">第 1 次攀登</small></div></div></div>
+    <div class="game-grid focused" id="game-grid">
+      <section class="climb-column" aria-label="攀登场景">
+        <!-- Refactoring UI §2.4 / §7.2: the painting leads; its title stays on paper. -->
+        <div class="scene-caption"><div class="scene-heading"><div class="chapter"><span class="chapter-line"></span><span id="chapter">序章 · 凡人的起点</span><button type="button" id="appearance-launch" class="appearance-launch" aria-label="选择角色与巨石外观"><svg aria-hidden="true"><use href="#i-garment"/></svg>角色与巨石</button></div><h2 id="mountain-name">无名之丘</h2><p id="mountain-subtitle">故事从一块石头开始。</p>
+          <button type="button" id="route-launch" aria-haspopup="dialog" hidden>
+            <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M19 33V23M22 16v-2M22 25v8M19 7V4l3-1v4M19 16v-2M10 35q9-4 20 0M8 8l20-2 5 3-4 4-21 2zM32 17 12 16l-5 3 4 4 21 1z"/><path d="M14 33q-3-4-5-4m17 4 3-4"/></g><circle cx="21" cy="10" r="1.15" fill="currentColor"/><circle cx="21" cy="20" r="1.15" fill="currentColor"/></svg>
+            <span><b>山路分岔</b><small></small></span><i aria-hidden="true">›</i>
+          </button></div></div>
+        <div class="scene" id="scene">
+          <div class="scene-art" id="scene-art">
+          <img class="landscape" src="art/oil-valley-v1.png" alt="原创油画：灰蓝群山与赭石色的上山路" draggable="false">
+          <img class="slope-ink" src="art/slope-ink.svg" alt="" draggable="false" aria-hidden="true"><div class="scene-vignette"></div>
+          <button type="button" class="slope-badge" id="slope-badge" data-feature="terrain" hidden aria-label="查看坡面详情"><svg><use href="#i-mountain"/></svg><span id="slope-angle">坡度 18°</span></button><div class="scene-status" data-feature="auto" hidden><span class="live-dot"></span><span id="climb-status">正在向上</span><button id="pause" class="small-icon" aria-label="暂停攀登" title="暂停攀登"><svg><use href="#i-pause"/></svg></button></div>
+          <span class="summit-label" id="summit-label">峰顶 300 m</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="actor-layer" id="actor-layer" viewBox="0 0 1000 650" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <filter id="figure-ink" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius=".8" result="edge"></feMorphology>
+      <feFlood flood-color="#26323a" result="ink"></feFlood>
+      <feComposite in="ink" in2="edge" operator="in" result="outline"></feComposite>
+      <feMerge><feMergeNode in="outline"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+    </filter>
+    <clipPath id="stone-mask"><circle r="42.5"></circle></clipPath>
+    <pattern id="stone-grain" width="14" height="17" patternUnits="userSpaceOnUse">
+      <path d="M2 3h1.8m6 8h1m-5 4 1-.5" stroke="#283c43" stroke-width=".7" opacity=".34"></path>
+      <circle cx="11" cy="3" r=".55" fill="#f5e8ca"></circle>
+    </pattern>
+  </defs>
+  <g id="rolling-road" aria-hidden="true"><path id="rolling-road-body" fill="#a68359" stroke="#806b4c" stroke-width="1.5"/><path id="rolling-road-strata" fill="none" stroke="#765f43" stroke-width="1.3" opacity=".65"/><path id="rolling-road-surface" fill="none" stroke="#e8cda3" stroke-width="3"/></g>
+  <g id="trail-marker" style="display:none" pointer-events="none" aria-hidden="true">
+    <ellipse rx="18" ry="2.5" fill="#241e27" opacity=".33" transform="rotate(-17)"/>
+    <path d="M-1 0-2-48l1-4 2 1L2-1Z" fill="#513d2d" stroke="#302b2a" stroke-width=".8"/>
+    <path d="M.1-49 1-7" stroke="#edbd75" stroke-width="1"/>
+    <g class="trail-ribbon">
+      <path d="M0-47C12-45 18-54 36-48l-8 4 10 6c-13-4-25 8-38 5Z" fill="#582526" opacity=".7"/>
+      <path d="M0-48C12-45 18-54 36-49l-10 4 10 6c-10-4-24 7-36 4Z" fill="currentColor"/>
+      <path d="M0-48C13-45 19-55 36-49M0-36c9 3 21-5 29-5" fill="none" stroke="#ffd48a" stroke-width=".75"/>
+      <path d="m10-45 4 3-4 4-4-3Z" fill="#ffe6ae"/>
+    </g>
+    <path d="M0-56 3-52 0-49-3-52Z" fill="#eab874" stroke="#613e27" stroke-width=".7"/>
+    <g stroke="#393635" stroke-width=".8" stroke-linejoin="round">
+      <path d="M-14 4-11-2-5-5 3-5 5 0Z" fill="#877564"/>
+      <path d="m-9-3 2-6 6-2 7 3-3 5Z" fill="#ba9c76"/>
+      <path d="M-1 1 2-8l6-3 5 1 4 5Z" fill="#79665a"/>
+      <path d="m-6-9 4-5 6 1 2 3Z" fill="#99846c"/>
+    </g>
+    <path d="m-11-1 5-3 5 1-5-.4zm3-4 2-4 7-1-5 2zm5-7 2-2 4 1zm6 5 4-4 6 1-5 2-4 4Z" fill="#ffe2a7"/>
+  </g>
+  <g id="actor" transform="translate(260 516)">
+    <g id="slope-rig" transform="rotate(-18.004)">
+      <g id="runner-shade" fill="#171f25">
+        <ellipse cx="-69" cy="1" rx="32" ry="2.9" opacity=".23"/>
+        <ellipse cx="-66" cy="1" rx="24" ry="1.5" opacity=".31"/>
+      </g>
+      <g id="runner">
+      <!-- Original figure: forward shoulder, rear hip, a long planted step. -->
+      <g id="person" stroke="#343b37" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
+        <path id="rig-back-leg" d="M-70.01 -39.48 Q-63.94 -29.72 -58.51 -16.85 L-79.79 -1.40 Q-81 -3 -82.21 -4.60 L-65.20 -18.09 Q-71.12 -25.25 -77.99 -34.52Z" fill="#a77955"></path>
+        <path id="rig-back-leg-shade" d="M-75 -36 L-61.85 -16.27 L-81.60 -4.00" stroke="#76583f" stroke-width="2.2" fill="none"></path>
+        <path id="rig-back-foot" d="M-84.00 -2.20 l8.5 .4 3 -1" stroke="#493c30" stroke-width="3.2" fill="none"></path>
+        <path id="rig-front-leg" d="M-65.59 -41.83 Q-55.30 -36.70 -44.40 -28.30 L-49.02 -2.70 Q-51 -3 -52.98 -3.30 L-50.44 -25.16 Q-59.64 -28.00 -70.41 -32.17Z" fill="#cba170"></path>
+        <path id="rig-front-leg-shade" d="M-69 -36 L-47.42 -25.53 L-51.60 -4.00" stroke="#a07850" stroke-width="2.3" fill="none"></path>
+        <path id="rig-front-foot" d="M-54.00 -2.20 l8.5 .4 3 -1" stroke="#493c30" stroke-width="3.5" fill="none"></path>
+        <g id="rig-torso" transform="translate(0.00 -6.00)">
+          <path d="M-45-61c-10 1-15 8-23 16l-12 12 5 8 8-2 5 5 7-4-2-8 13-13 5-10Z" fill="#aa4934"></path>
+          <path d="M-47-61c5-3 11-1 14 4l-2 10-8 4-9-5-7 4-3-4 9-10Z" fill="#cba170"></path>
+          <path d="m-76-37 10 2 9 1 1 8-7 4-5-5-7 2-5-8Z" fill="#744536"></path>
+          <path d="m-76-36 10 3 9 1" stroke="#c6a16b" stroke-width="2.3" fill="none"></path>
+          <path d="m-50-59-6 7-5 9m-6 8-7 5m12-1 2 5" stroke="#d58c59" stroke-width="1.15" fill="none"></path>
+          <path d="m-47-46-7 9m-16 3-4 5m7-2-3 3m7-2-2 3m-8-10 3-2" stroke="#4c3931" stroke-width=".7" fill="none"></path>
+          <path d="m-40-61 3-7 8 2-2 9-6 3Z" fill="#b3885b"></path>
+          <g id="rig-head">
+          <path d="M-41-71c0-6 4-10 10-9 5 .7 8 5 7 10l2 3-3 1-2 5-6 2-6-5Z" fill="#d8b080"></path>
+          <path d="m-42-71-1-6 3-1 2-4 4 1 4-2 2 3 4 1 1 6-5-2-4 1-3-1-3 6Z" fill="#343b37"></path>
+          <path d="m-40-68 3 1 3-1 4 4 5-1-3 6-5 3-4-3-2-1Z" fill="#424139"></path>
+          <path d="m-38-65 2 3m2-1 2 3m-1-14 4 1m-7-7 5 .6" stroke="#b59873" stroke-width=".7" fill="none"></path>
+          <path d="m-29-71 2 .3m.5 5.5 2-.3" stroke="#343b37" stroke-width="1" fill="none"></path>
+          <path d="m-40-71 1 3" stroke="#e5c397" stroke-width="1.3" fill="none"></path>
+          </g>
+          <path d="m-46-59 4-2 4 1" stroke="#e5c397" stroke-width="1.3" fill="none"></path>
+          <path d="m-49-49 3-4 5-1m-8 7 4-2m-3 5 3-2" stroke="#8b6547" stroke-width=".8" fill="none"></path>
+        </g>
+        <path id="rig-back-arm" d="M-45.85 -64.70 Q-39.35 -66.20 -32.03 -67.10 L-12.59 -61.96 Q-13 -60 -13.41 -58.04 L-31.97 -60.90 Q-37.82 -59.54 -44.15 -57.30Z" fill="#ad825c"></path>
+        <path id="rig-back-arm-shade" d="M-45 -60 L-32 -63 L-15 -59.5" stroke="#775b43" stroke-width="1.5" fill="none"></path>
+        <path id="rig-front-arm" d="M-39.05 -61.54 Q-34.55 -54.54 -32.83 -47.87 L-17.15 -50.95 Q-16.7 -49 -16.25 -47.05 L-35.17 -42.13 Q-41.66 -49.97 -46.95 -56.46Z" fill="#cba170"></path>
+        <path id="rig-front-arm-shade" d="M-43 -58 L-34 -44 L-18.7 -48.5" stroke="#936d49" stroke-width="1.5" fill="none"></path>
+        <path id="rig-back-hand" d="m-15-63 3-1 2 2-1 6-4 1-1-4Z" fill="#ad825c" stroke-width=".9"></path>
+        <path id="rig-front-hand" d="m-19-52 3-2 2 1 1 6-2 4-4-1-1-4Z" fill="#cba170" stroke-width=".9"></path>
+        <path d="m-15-61 3 .5m-7 11 3-.7m-3 3 3-.7" stroke="#74543d" stroke-width=".65" fill="none"></path>
+      </g>
+      </g>
+      <g id="lost-breath" opacity="0" fill="none" stroke-linecap="round" pointer-events="none">
+        <path id="breath-ink" stroke="#40362f" stroke-width="3.2" opacity=".53"/>
+        <path id="breath-light" stroke="#ffedbb" stroke-width="1.65"/>
+      </g>
+      <g id="boulder-position" transform="translate(26 -43)">
+        <g fill="#171f25">
+          <ellipse cx="-3" cy="44" rx="29" ry="3.5" opacity=".26"/>
+          <ellipse cx="-1" cy="44" rx="17" ry="2.1" opacity=".51"/>
+          <ellipse cy="44" rx="11" ry="1.2" opacity=".63"/>
+        </g>
+        <g id="boulder" transform="rotate(0.00)">
+          <path d="M-42 3c-2-11 1-24 11-33 8-9 18-13 29-13 12 0 23 4 31 13C38-21 43-12 43-1c0 11-4 23-12 31-8 9-19 13-30 13-13 0-24-4-32-13C-38 23-41 13-42 3Z" fill="#96998a" stroke="#3d4944" stroke-width="1.8" stroke-linejoin="round"></path>
+          <g clip-path="url(#stone-mask)">
+            <path d="M-45-3-34-25-19-36 15-42 14-30-4-24-11-14-31-9Z" fill="#d0cdb4"></path>
+            <path d="M-44 5-28 14-17 13-4 25 10 21 24 14 43-4 43 24 22 42-6 46-32 32Z" fill="#6e7b73"></path>
+            <path d="m-34-15 25-8 14 3 20-10 13 12-13 3-18 13-16-1-9 10-19-4Z" fill="#b8baa5"></path>
+            <path d="m-23 4 11-7 18 1 14-9 10-1-6 15-17 9-15 2-10-6Z" fill="#a7ae9a"></path>
+            <path d="m17-35 17 13 6 17-9 11-7 14-12 9 4-12 9-13 3-18-13-8Z" fill="#808c80"></path>
+            <path d="m-35-17 17-7 9-1m-21 11 17-5 10 1m-32 19 9 6m17 9 10 2 13-5" stroke="#ded9bf" stroke-width="1.8" fill="none" opacity=".8"></path>
+            <path d="m-24-33 4 9-5 9 2 5m-2-5 10-4 9 1m-7 12 7 5 12-4 7 3m-19 5-2 11 7 9m-7-9-11 6m33-39-5 10 1 7 10 10" stroke="#566257" stroke-width=".95" fill="none"></path>
+            <path d="m-36 10 5 3m-3 1 5 3m-3 1 6 3m-4 1 7 3m-4 1 7 3m26 6 5-6m-1 8 5-6m0 5 4-5m1 1 3-6m-4-43 4 4m0-1 3 5" stroke="#47584f" stroke-width=".65" fill="none"></path>
+            <circle r="43" fill="url(#stone-grain)"></circle>
+          </g>
+          <path d="m-40-9 1-9m9-14 7-5m33-3 6 2m23 23 2 10m-11 36-7 5m-31 5-8-4" stroke="#273e46" stroke-width="1.7" fill="none" stroke-linecap="round"></path>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>
+          <div class="height-pin" id="height-pin"><span id="altitude-label">0 m</span><i></i></div>
+          <div class="scene-quote" data-feature="journey" hidden><span>“</span><p>山会更高。<br>而你，也会更强。</p></div>
+          </div>
+          <div class="scene-bottom"><div><span class="eyebrow">此刻的每一步</span><div class="height-number"><strong id="height">0.0</strong><span>/ <span id="target">300</span> <span id="height-unit">m</span></span></div></div><div class="speed" data-feature="auto" hidden><svg><use href="#i-wing"/></svg><strong id="speed">0.8</strong><span>步 / 秒</span></div></div>
+          <div class="climb-progress"><div id="progress-fill"></div><span class="fall-mark" title="在峰顶的 98% 处触发命运轮回"></span></div>
+          <div class="fall-overlay" id="fall-overlay" hidden><svg class="return-sun" viewBox="0 0 200 132" aria-hidden="true">
+            <circle cx="100" cy="65" r="53" fill="none" stroke="currentColor" opacity=".55" stroke-dasharray="1 4"/>
+            <circle cx="100" cy="65" r="45" fill="none" stroke="currentColor" opacity=".55"/>
+            <path d="M64 75a37 37 0 1 1 72-2l-16-14-17 17-15-13-7 6-7-4Z" fill="currentColor"/>
+            <path d="M5 112 45 83l7 5 21-19 9 4 8-5 21 20m-78 23 39-20 13 2 35-30 14 14 9-3 30 18 5-2 17 9m-144 13 37-13 16 2 25-18 30 17m-35-5 12 5 7-1 20 8M91 116h42m-63 6h48" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"/>
+          </svg><h2>石头落下。<br>意志留下。</h2><p id="fall-description">这不是终点，是另一次开始。</p><button class="primary" id="continue">带着星火，继续攀登</button></div>
+        </div>
+        <div class="push-bar"><div class="push-instruction"><span class="keycap">SPACE</span><div><strong id="push-title">故事从这一步开始</strong><small id="push-hint">点击推一把，让石头向上。</small></div></div><button id="push" class="push-button"><svg><use href="#i-arms"/></svg><span>推一把</span><small id="click-gain">+2.0 m</small></button></div>
+        <section class="trail-dashboard" data-feature="gear gods terrain" hidden aria-label="山路信息与奇遇"><div class="terrain-row" data-feature="terrain" hidden><div class="slope-diagram"><svg viewBox="0 0 90 60" aria-hidden="true"><path d="M8 52H84" stroke="#6a8277"/><path id="slope-line" d="M8 52L80 28" stroke="#d9bd82" stroke-width="2"/><path id="slope-area" d="M8 52L80 28V52Z" fill="#b8ab6820" stroke="none"/></svg></div><div class="terrain-copy"><h3 id="terrain-name">平缓的山路</h3><p><span id="terrain-resistance">坡度阻力 ×1.00</span><span id="terrain-relief"></span></p><small>坡度为游戏路线设定</small></div><button class="text-button" id="terrain-help" aria-label="查看坡度对推进的影响">坡面详情</button></div><div class="trail-divider" id="trail-divider" hidden></div><div class="trail-actions" data-feature="gear gods" hidden><button data-feature="gear" hidden id="open-gear" class="trail-action"><svg><use href="#i-boots"/></svg><span><strong>沿途拾遗</strong><small id="next-drop">沿途拾遗</small></span><b id="gear-count">0</b></button><button data-feature="gods" hidden id="open-quests" class="trail-action"><svg><use href="#i-star"/></svg><span><strong>神明奇遇</strong><small id="quest-summary">等待命运相逢</small></span><b id="quest-count">0</b></button></div><p id="journey-event" class="journey-event" role="status">路还很长，留意石阶旁的微光。</p></section>
+        <section class="journey-card" data-feature="journey" hidden><div class="section-title"><h3><svg><use href="#i-mountain"/></svg>群山之外</h3><button class="text-button" id="atlas">展开地图 <span>＋</span></button></div><div id="journey-map"></div><div class="journey-note"><svg><use href="#i-reset"/></svg><span>在距峰顶一步之遥时，巨石会滚落。每次重来，都获得永久的星火。</span></div></section>
+      </section>
+      <aside data-feature="training gear gods eternal" hidden class="growth-column" aria-label="升级与成长"><aside id="discovery-guide" hidden role="status"></aside><div class="growth-top"><span class="eyebrow">行路手册</span><h2 id="growth-title">锤炼身体</h2></div><div class="tabs" role="tablist" aria-label="成长类型"><button role="tab" id="tab-training" data-tab="training" aria-selected="true" aria-controls="growth-panel">锤炼</button><button role="tab" id="tab-gear" data-tab="gear" aria-selected="false" aria-controls="growth-panel">行囊 <i id="bag-tab-count">0</i></button><button role="tab" id="tab-gods" data-tab="gods" aria-selected="false" aria-controls="growth-panel">奇遇 <i id="god-tab-count">0</i></button><button role="tab" id="tab-eternal" data-tab="eternal" aria-selected="false" aria-controls="growth-panel">永恒</button></div><div id="growth-panel" class="growth-panel" role="tabpanel" aria-labelledby="tab-training"></div><div class="growth-footer"><svg><use href="#i-flame"/></svg><span id="growth-tip">用每一步积攒的毅力，交换向上的力量。</span></div><div class="reflection" data-feature="eternal" hidden><span class="laurel">❧</span><div><span class="eyebrow">给此刻的你</span><p id="reflection">不必急着抵达。<br>推石头的人，已经在路上。</p></div></div><div class="run-stats" data-feature="eternal" hidden><div><span>累计推进</span><strong id="total-height">0 m</strong></div><div><span>永久倍率</span><strong id="multiplier">×1.00</strong></div><div><span>命运轮回</span><strong id="resets">0 次</strong></div></div></aside>
+    </div>
+  </main>
+  <footer class="footer"><span>永恒之坡 · 山路未完</span><span id="save-status"><svg><use href="#i-check"/></svg>进度自动保存在此浏览器</span></footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="modal"><button class="modal-close icon-button" id="close-modal" aria-label="关闭弹窗"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button><div id="modal-content"></div></dialog>
+<script type="module" src="app.js"></script>
+</body></html>

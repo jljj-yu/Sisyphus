@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 460" preserveAspectRatio="none">
+  <!-- The breaks in the outer wash can show through to the painting.
+       The inner wash remains solid under every line of text. -->
+  <defs>
+    <filter id="grain" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".245 .29" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" xChannelSelector="R" yChannelSelector="B" scale="3.4"/>
+    </filter>
+    <path id="page" d="M18 17Q28 16 49 12L40 11 95 10 73 9Q115 5 158 7L149 8Q202 8 237 5L225 7 317 6 309 7Q359 10 423 6L403 8Q452 12 518 8L509 10 567 9 557 12 582 14 576 16 589 18 592 48 593 39 593 86 595 70 593 146 595 135Q595 192 592 202L594 199Q592 237 595 275L593 265 595 331 594 320Q594 363 591 390L593 373 592 421 591 411 588 436 584 440 585 442 557 446 567 447Q525 453 490 450L506 452 410 453 425 454Q365 451 333 454L348 452 254 454 263 452Q190 452 156 455L178 452Q124 449 74 453L82 451 38 450 44 448 17 445 24 443 12 441 9 406 7 416Q9 370 7 325L6 334 8 290 6 302 6 244 4 262Q6 222 6 151L5 160Q6 108 8 76L6 86 9 35 10 44 13 22 21 19Z"/>
+  </defs>
+  <g fill="white" filter="url(#grain)">
+    <use href="#page" transform="translate(-3.5 -3) scale(1.012 1.013)" opacity=".32"/>
+    <use href="#page" transform="translate(-1.5 -1.6) scale(1.005 1.007)" opacity=".56"/>
+    <use href="#page"/>
+    <path d="M7 16 90 5 34 11M95 4 185 2 162 4 158 3M591 11l6 41-1-35M339 455 487 456l-53 2M537 453l41-9-16 6M3 382l-1-45 2-25M4 87l3-52-4 21M551 5l-76 1 40-2" opacity=".65"/>
+  </g>
+</svg>

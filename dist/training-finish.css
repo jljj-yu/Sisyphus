@@ -1,0 +1,133 @@
+/* One local scroll surface, sized in whole abilities so the buy control stays in view. */
+.world-ui .growth-column[data-panel=training] .growth-panel {
+  grid-template-columns: 162px minmax(0,1fr);
+  gap: 0;
+  padding: 2px 14px 14px 22px;
+  min-width: 0;
+}
+.world-ui .training-nav:not([hidden]) {
+  display:flex;
+  align-items:center;
+  gap:2px;
+  font-size:13px;
+  font-variant-numeric:tabular-nums;
+  color:var(--scene-muted);
+}
+.world-ui .training-nav button {
+  width:36px;
+  height:36px;
+  padding:0 0 4px;
+  font-size:26px;
+  line-height:1;
+  background:transparent;
+  border:0;
+  border-radius:50%;
+  color:var(--scene-accent);
+}
+.world-ui .training-nav button:hover:not(:disabled) {background:var(--scene-raised)}
+.world-ui .training-nav button:disabled {opacity:.28}
+.world-ui .training-summary {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:12px;
+  border-right:0;
+}
+.world-ui .training-summary :is(.panel-intro,.batch-controls,.next-discovery) {margin:0}
+.world-ui .training-summary .panel-intro {font-size:13px;line-height:1.7}
+.world-ui .training-summary .batch-controls button {font-size:13px;padding:4px;min-height:32px}
+.world-ui .training-summary .batch-controls>span {font-size:12px}
+.world-ui .training-summary .next-discovery {font-size:12px}
+.world-ui .training-summary .next-discovery strong {font-weight:500;color:var(--scene-ink);font-size:13px}
+.world-ui .training-summary .next-discovery span {display:block}
+.world-ui .training-cards {
+  container-type:inline-size;
+  flex-direction:row;
+  overflow:auto;
+  overscroll-behavior-x:contain;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:none;
+  padding:0;
+}
+.world-ui .training-cards::-webkit-scrollbar {display:none}
+.world-ui .training-cards .training-card {
+  scroll-snap-align:start;
+  border-left:1px solid var(--soft-rule);
+  display:flex;
+  flex-direction:column;
+  padding:5px 16px 7px;
+  min-width:0;
+  flex:1 0 100%;
+}
+@container (min-width:528px) {
+  .world-ui .training-cards .training-card {flex-basis:50%}
+}
+@container (min-width:792px) {
+  .world-ui .training-cards .training-card {flex-basis:33.333333%}
+}
+.world-ui .training-cards .card-top {grid-template-columns:36px minmax(0,1fr) auto;gap:8px}
+.world-ui .training-cards .card-icon {width:36px;height:36px}
+.world-ui .training-cards .card-title h3 {font-size:22px;white-space:nowrap}
+.world-ui .training-cards .level {align-self:center;padding:0;white-space:nowrap}
+.world-ui .training-cards .training-progress {
+  margin:8px 0 6px;
+  height:3px;
+  border-radius:50%;
+  background:linear-gradient(to right,var(--scene-accent) var(--level-current),
+    color-mix(in srgb,var(--scene-accent) 48%,transparent) var(--level-current) var(--level-preview),
+    var(--soft-rule) var(--level-preview));
+}
+.world-ui .training-cards .upgrade-effect {
+  flex:1;
+  display:grid;
+  grid-template-columns:1fr auto auto auto auto;
+  align-content:center;
+  gap:2px 6px;
+  margin:0;
+  font-size:13px;
+  font-variant-numeric:tabular-nums;
+  line-height:1.5;
+}
+.world-ui .training-change {display:contents}
+.world-ui .training-complete {grid-column:1/-1}
+.world-ui .training-change :is(span,i,small) {color:var(--scene-muted);white-space:nowrap}
+.world-ui .training-change i {font-style:normal;opacity:.7}
+.world-ui .training-change strong {color:var(--scene-accent);font-weight:600}
+.world-ui .training-change small {font-size:11px;align-self:center}
+.world-ui .training-change :is(span+span,strong) {text-align:right}
+.world-ui .training-cards .card-bottom {padding:0;margin-top:6px;gap:4px;flex-wrap:nowrap}
+.world-ui .training-cards .effect {font-size:12px}
+.world-ui .training-cards .buy-button {gap:6px;min-height:38px;padding:7px 13px}
+.world-ui .training-cards .buy-label:empty {display:none}
+@media (min-width:601px) and (max-width:710px) {
+  .world-ui .growth-column[data-panel=training] {width:calc(100vw - 138px)}
+}
+@media (max-height:560px) and (min-width:601px) {
+  .world-ui .growth-column[data-panel=training] .growth-top {padding-block:6px}
+  .world-ui .growth-column[data-panel=training] .growth-panel {padding-bottom:6px}
+}
+@media (max-width:600px) {
+  .world-ui .growth-column[data-panel=training] .growth-panel {
+    grid-template-columns:minmax(0,1fr);
+    padding:2px 16px 12px;
+  }
+  .world-ui .growth-column[data-panel=training] .growth-top {padding:10px 12px}
+  .world-ui .growth-column[data-panel=training] .growth-top h2 {font-size:22px;letter-spacing:1px}
+  .world-ui .training-nav {font-size:12px}
+  .world-ui .growth-column[data-panel=training] .fold-button {padding-inline:5px}
+  .world-ui .training-summary {gap:8px}
+  .world-ui .training-summary .batch-controls {grid-template-columns:auto repeat(4,1fr);align-items:center}
+  .world-ui .training-summary .batch-controls>span {grid-column:auto;margin:0}
+  .world-ui .training-summary .next-discovery:not([hidden]) {display:flex;gap:2px 12px;justify-content:center;flex-wrap:wrap}
+  .world-ui .training-summary .next-discovery span {display:inline}
+  .world-ui .training-cards .training-card {padding:6px;border:0}
+  .world-ui .training-cards .training-card+.training-card {border:0}
+  .world-ui .training-cards .upgrade-effect {line-height:1.8;min-height:52px}
+  .world-ui .training-cards .buy-button {min-height:42px}
+}
+@media (max-width:355px) {
+  .world-ui .training-nav button {width:32px}
+  .world-ui .growth-column[data-panel=training] .growth-top h2 {font-size:19px}
+  .world-ui .training-summary .batch-controls {grid-template-columns:repeat(4,1fr)}
+  .world-ui .training-summary .batch-controls>span {display:none}
+}

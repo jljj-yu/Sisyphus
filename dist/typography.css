@@ -1,0 +1,127 @@
+/* One handwriting for names; one quiet, readable face for prose and metrics.
+   Load after the visual theme sheets. The name font is locally bundled. */
+:root {
+  --name-font: var(--art-font);
+  --body-font: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+body,
+button,
+input,
+select,
+textarea,
+.gear-workbench,
+.unlock-guide {
+  font-family: var(--body-font);
+}
+
+/* Name selectors deliberately cover the same concepts in the main world,
+   drawers, dialogs, SVG atlas and the detached desktop companion. */
+h1, h2, h3, h4,
+.brand strong,
+#mountain-name,
+.card-title h3,
+.character-name,
+.stone-choice > span,
+.wardrobe-current,
+.equipment-slot strong,
+.eq-slot-label,
+.orbit-slot > span,
+.world-tools button > span,
+.oracle-launch strong,
+.blessing-received strong,
+.tabs > button,
+.inventory-filter > button,
+.appearance-launch,
+.trail-action strong,
+.section-title h3,
+.jm-scales > button,
+.jm-plate-title,
+.jm-node-label,
+.jm-earth-art text,
+.jm-celestial-art text,
+.pet-name,
+.unlock-title,
+.push-button > span,
+.push-instruction strong,
+.character-interact > span {
+  font-family: var(--name-font) !important;
+  font-style: normal;
+  font-weight: 400 !important;
+  font-synthesis: none;
+}
+
+/* Avoid the older paper theme turning explanatory text back into Songti. */
+.panel-intro,
+#mountain-subtitle,
+#chapter,
+.scene-status,
+.height-pin,
+.oracle-launch small,
+.god-quote,
+.god-conversation blockquote,
+.reflection p,
+.journey-event,
+.top-tag,
+.footer,
+.jm-map-caption,
+.jm-you,
+.jm-compass text {
+  font-family: var(--body-font) !important;
+}
+
+/* Numbers remain easy to compare, including those nested inside name labels. */
+.wallet strong,
+.height-number,
+.height-number > span,
+.speed strong,
+.run-stats strong,
+.level,
+.level b,
+.boon-level,
+.eq-plus,
+.tabs i,
+.jm-scales small,
+.jm-node-number,
+.jm-entry-number,
+.jm-detail-heading > strong,
+.jm-detail-heading > strong small,
+.pet-altitude,
+.welcome-gain,
+.terrain-facts strong,
+.floating-gain,
+#click-gain,
+.buy-button > span:not(.buy-label) {
+  font-family: var(--body-font) !important;
+  font-variant-numeric: tabular-nums;
+  font-style: normal;
+  font-synthesis: none;
+}
+
+/* Handwritten names need a little more room at small equipment/map sizes. */
+.equipment-slot strong { line-height: 1.5; }
+.character-name, .stone-choice > span { line-height: 1.45; }
+.jm-node-label { letter-spacing: .04em; }
+
+/* Keep navigation handwriting readable without enlarging its icon footprint. */
+.world-ui .world-tools button > span {
+  font-size: 17px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.world-ui .scene-caption .appearance-launch {
+  font-size: 14px;
+  max-width: 100%;
+}
+.growth-column .gear-workbench .inventory-filter button {
+  font-size: 14px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.blessing-received strong { overflow-wrap: anywhere; }
+
+@media (max-width: 600px), (max-height: 560px) and (min-width: 601px) {
+  .world-ui .world-tools button > span { font-size: 12px; letter-spacing: 0; }
+  .world-ui .scene-caption .appearance-launch { font-size: 12px; }
+  .growth-column .gear-workbench .inventory-filter button { font-size: 12px; }
+}

@@ -1,0 +1,12 @@
+.DS_Store
+node_modules/
+*.log
+.sites-runtime/
+/release/
+/promo/download/
+/preview/*
+!/preview/v097-*.png
+*.prompt.json
+*.metadata.json
+.env
+.env.*

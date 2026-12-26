@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="650" viewBox="0 0 1000 650" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="390" y1="0" x2="650" y2="590" gradientUnits="userSpaceOnUse"><stop stop-color="#11252d"/><stop offset=".45" stop-color="#203d45"/><stop offset="1" stop-color="#78918a"/></linearGradient>
+    <radialGradient id="halo" cx="0" cy="0" r="1" gradientTransform="translate(690 160) scale(233)"><stop stop-color="#e0b385" stop-opacity=".23"/><stop offset=".45" stop-color="#d8a47d" stop-opacity=".07"/><stop offset="1" stop-color="#d8a47d" stop-opacity="0"/></radialGradient>
+    <linearGradient id="moon" x1="650" y1="83" x2="732" y2="237" gradientUnits="userSpaceOnUse"><stop stop-color="#ecd7ac"/><stop offset=".55" stop-color="#d9b382"/><stop offset="1" stop-color="#b88062"/></linearGradient>
+    <linearGradient id="mountainFar" x1="350" y1="175" x2="350" y2="485" gradientUnits="userSpaceOnUse"><stop stop-color="#4f6d70"/><stop offset="1" stop-color="#667f7c"/></linearGradient>
+    <linearGradient id="mountainMiddle" x1="460" y1="260" x2="390" y2="610" gradientUnits="userSpaceOnUse"><stop stop-color="#37565c"/><stop offset="1" stop-color="#294a52"/></linearGradient>
+    <linearGradient id="mountainNear" x1="200" y1="359" x2="280" y2="650" gradientUnits="userSpaceOnUse"><stop stop-color="#29444c"/><stop offset="1" stop-color="#16333d"/></linearGradient>
+    <linearGradient id="cliff" x1="680" y1="338" x2="540" y2="690" gradientUnits="userSpaceOnUse"><stop stop-color="#294348"/><stop offset=".35" stop-color="#21363e"/><stop offset="1" stop-color="#11252d"/></linearGradient>
+    <linearGradient id="cliffFace" x1="450" y1="400" x2="700" y2="690" gradientUnits="userSpaceOnUse"><stop stop-color="#345056"/><stop offset="1" stop-color="#183039"/></linearGradient>
+    <linearGradient id="ridge" x1="5" y1="600" x2="1000" y2="275" gradientUnits="userSpaceOnUse"><stop stop-color="#87756a" stop-opacity=".2"/><stop offset=".25" stop-color="#b69679"/><stop offset=".75" stop-color="#cfac83"/><stop offset="1" stop-color="#d5b58b"/></linearGradient>
+    <linearGradient id="mist" x1="500" y1="361" x2="500" y2="500" gradientUnits="userSpaceOnUse"><stop stop-color="#a0b1a1" stop-opacity="0"/><stop offset=".5" stop-color="#a0b1a1" stop-opacity=".15"/><stop offset="1" stop-color="#a0b1a1" stop-opacity="0"/></linearGradient>
+    <linearGradient id="shade" x1="0" y1="50" x2="480" y2="300" gradientUnits="userSpaceOnUse"><stop stop-color="#0d2029" stop-opacity=".62"/><stop offset="1" stop-color="#0d2029" stop-opacity="0"/></linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".78" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".065"/></feComponentTransfer></filter>
+    <clipPath id="moonClip"><circle cx="690" cy="160" r="77"/></clipPath>
+    <clipPath id="cliffClip"><path d="M-20 609 1000 277 1020 650H-20Z"/></clipPath>
+  </defs>
+
+  <!-- Original vector landscape: moonlight, folded mountains, and an endless ridge. -->
+  <path fill="url(#sky)" d="M0 0H1000V650H0Z"/>
+  <circle cx="690" cy="160" r="233" fill="url(#halo)"/>
+  <g fill="#d3d8c7">
+    <circle cx="562" cy="71" r="1" opacity=".7"/><circle cx="466" cy="135" r=".9" opacity=".65"/><circle cx="817" cy="63" r="1" opacity=".6"/>
+    <circle cx="860" cy="154" r=".85" opacity=".55"/><circle cx="934" cy="111" r="1.1" opacity=".65"/><circle cx="366" cy="75" r=".7" opacity=".4"/>
+    <circle cx="775" cy="260" r=".7" opacity=".6"/><circle cx="541" cy="198" r=".65" opacity=".6"/><circle cx="735" cy="39" r=".6" opacity=".6"/>
+    <circle cx="904" cy="37" r=".7" opacity=".4"/><circle cx="217" cy="204" r=".75" opacity=".35"/><circle cx="94" cy="245" r=".7" opacity=".3"/>
+  </g>
+  <g stroke="#d4d3b8" stroke-width=".8" opacity=".52"><path d="M403 180v6m-3-3h6M891 207v6m-3-3h6M607 34v5m-2.5-2.5h5"/></g>
+  <circle cx="690" cy="160" r="77" fill="url(#moon)"/>
+  <g clip-path="url(#moonClip)" stroke="#f2dab3" stroke-width=".8" opacity=".17">
+    <path d="M598 115c36-8 62 6 88-2s56-10 88-2M601 126c30-5 60 7 88-2s57-5 84-3M603 142c39-5 48 7 82 1s62-8 90-2M602 159c43-7 56 8 85 1s60-5 91-2M607 182c26-8 56 9 84 1s60-6 80-1M615 201c24-6 50 8 73 1s51-4 72-2M630 218c18-5 38 4 59 0s34-2 51-3"/>
+  </g>
+  <g fill="#e0c398" opacity=".05"><circle cx="661" cy="132" r="21"/><circle cx="720" cy="169" r="32"/></g>
+
+  <!-- The far range disappears into the atmosphere. -->
+  <path d="M-40 398 24 355 48 360 86 328 109 335 146 287 176 308 220 257 240 275 264 264 297 224 319 251 342 231 364 248 389 207 411 229 438 190 452 213 465 209 494 249 518 229 558 267 586 250 620 280 663 245 686 263 718 248 747 270 775 225 801 252 824 238 862 285 881 274 919 308 951 281 1000 313V560H-40Z" fill="url(#mountainFar)"/>
+  <path d="m438 190-22 85 29-25 12 53 15-23 22-31-29-40-13 4Z" fill="#80908a" opacity=".3"/>
+  <path d="m389 207-40 101 27-31 6 25 33-54-4-19Z" fill="#233f49" opacity=".25"/>
+  <path d="m297 224-27 77 30-24 4 27 26-44-11-9Z" fill="#9baa9b" opacity=".19"/>
+  <path d="m775 225-40 107 42-47 10 18 14-51Z" fill="#a2ac9d" opacity=".15"/>
+  <g stroke="#a7b1a2" stroke-width=".75" opacity=".16"><path d="m146 287-18 56-18 27m110-113-20 56-24 20m121-109-11 39-22 25m125-81-18 63-23 34m90-114-4 55 16 45m-10-60 5 26 12 21m61-48-7 51 19 19m112-54-12 37-17 17m141-74-7 53-15 29"/></g>
+  <path d="M0 380c133 12 252-25 372-13s249 20 350 4 204 0 278 18v69H0Z" fill="url(#mist)"/>
+
+  <!-- Folded middle mountains, with fine engraved rock seams. -->
+  <path d="M-35 457 24 415 56 422 90 387 121 403 162 355 180 371 220 327 245 345 269 319 294 354 314 347 348 390 370 379 394 399 419 370 445 387 481 358 510 383 539 378 575 410 594 394 627 423 651 404 681 431 710 413 744 437 773 410 804 431 837 403 865 416 896 391 922 402 949 373 974 389 1000 370V650H-35Z" fill="url(#mountainMiddle)"/>
+  <path d="m220 327-54 135 34-21 7 48 35-73 7 22 20-119-24 26Z" fill="#749087" opacity=".16"/>
+  <path d="m269 319 20 128-14 46 38-34 17 33 18-102-34-43-20 7Z" fill="#183740" opacity=".52"/>
+  <path d="m162 355-18 103-22 36 45-31 13-92Z" fill="#223e47" opacity=".5"/>
+  <path d="m481 358-39 78-24 64 33-37 20 15 19-59 20-36Z" fill="#749087" opacity=".13"/>
+  <path d="m394 399-31 106 28-19 18 8 36-107-26-17Z" fill="#1f3c46" opacity=".4"/>
+  <g stroke="#b0b4a2" stroke-width=".85" opacity=".13">
+    <path d="m220 327-10 43-17 29-11 42m25-50-8 33-19 22m44-100-2 53 10 13-6 38m-64-95-6 41-13 24-8 31m134-132 2 50 13 38-3 36m-6-83 13 24 6 40m54-34-2 38-14 43m112-84-9 50-16 15m61-94-14 57-11 29m17-49 3 33-16 29m69-49-5 35 11 21m54-40-6 28-20 21m87-39-9 37-20 23m90-41-5 20-11 17m76-44-19 53"/>
+    <path d="m190 424 15 8 13-9m19-45 15 11 17-8m39 54 11 6 13-6m85 29 16 4 15-7m-1-18 15 2 9-9m38 25 18 8 15-4" opacity=".5"/>
+  </g>
+  <path d="M-20 489c100-49 214-25 314-36s210 12 317 0 242 5 402-42" stroke="#9ba99a" stroke-width="28" opacity=".06" filter="url(#soft)"/>
+
+  <!-- The near valley frames the climb without competing with the traveler. -->
+  <path d="M-20 403 15 415 36 444 61 437 99 483 125 471 162 506 184 500 224 536 257 520 292 547 316 530 350 553 379 546 421 577 451 569 498 605 525 594 574 626 616 607 650 641 1000 650H-20Z" fill="url(#mountainNear)"/>
+  <path d="m36 444 14 85 31 47-10-73 28-20-38-46Z" fill="#19343e"/>
+  <path d="m125 471 11 85 29 54-12-80 9-24Z" fill="#16313c"/>
+  <path d="m257 520 6 50 42 63-13-86Z" fill="#132d38"/>
+  <g stroke="#709085" opacity=".16"><path d="m15 415 23 52 12 62m-3-60 18 24 3 27m57-49 4 46 15 26m19-37 13 39 15 22m33-31 13 41 13 15m43-45 9 34 19 20"/></g>
+
+  <!-- Main ridge: its straight upper line is the shared path for the animated player. -->
+  <path d="M-20 609 1000 277 1020 650H-20Z" fill="url(#cliff)"/>
+  <g clip-path="url(#cliffClip)">
+    <path d="M199 535 288 508 305 543 288 575 309 595 329 650H207l15-44-16-30Z" fill="#3e5050" opacity=".35"/>
+    <path d="m422 461 91-30 29 61-13 28 24 57 19 73H434l11-91-24-42 15-20Z" fill="url(#cliffFace)"/>
+    <path d="m674 380 68-22 39 53-21 43 38 44 7 74 42 78H683l13-56-26-60 27-49-20-59Z" fill="#385054" opacity=".5"/>
+    <path d="m845 325 44-14 43 69-11 38 39 32 28 100 12 100H852l-16-64 25-63-12-47 20-44-29-61Z" fill="#3f5655" opacity=".28"/>
+    <path d="m341 489 44-14-9 55 27 53-21 67h-54l-24-54 14-27-12-47Z" fill="#10252f" opacity=".4"/>
+    <path d="m569 415 54-18 1 60 21 37-17 49 23 107h-55l-22-65 12-48-28-61Z" fill="#142b35" opacity=".6"/>
+    <path d="m793 342 28-9 4 59-12 33 25 60-12 69 25 96h-33l-34-103 12-61-25-34 11-46Z" fill="#0f2731" opacity=".6"/>
+    <g stroke="#6c7a6b" opacity=".26" stroke-width="1">
+      <path d="m79 579 18 19-6 24 12 28m79-104 20 26-9 39 16 39m44-126 15 19-13 31 18 22-1 39m48-132 18 33-8 28 19 22-2 45m76-145 17 25-8 27 19 34-5 39 14 38m37-209 25 41-13 22 16 32-3 29 16 38m55-204 17 30-8 36 23 36-7 40 20 53m48-222 29 40-10 31 22 34-10 23 19 37m55-225 22 37-12 31 26 44-1 35 23 52m58-229 25 38-6 28 17 16 9 46m52-153 24 33-7 32 28 45-2 49 23 41"/>
+      <path d="m147 575 22 5 18-5m40-16 19 6 16-7m66-31 20 3 18-9m71-17 19 4 18-12m40-13 19-1 16-10m45-10 15 5 20-9m71-28 19 6 24-8m20-28 24 6 18-12m34-22 25 9 27-14m46-25 18 7 18-12"/>
+      <path d="m199 628 39-12 24 4 30-10m146-46 36-10 21 4m-36 36 17 1 14-6m215-42 24-4 22 9 16-6m138-63 30 3 21-10m-7 48 16 1 20-11" opacity=".65"/>
+    </g>
+    <g stroke="#091e29" stroke-width="1.6" opacity=".6"><path d="m344 500-2 27 13 18-8 31m252-169 8 47-14 24 20 49m207-186 8 34-12 33 14 34m102-135 10 24-6 23 12 12"/></g>
+  </g>
+  <path d="M-10 605 61 582 80 576 119 563 157 549 203 535 225 528 248 520 288 507 304 502 339 490 377 478 419 465 449 454 478 445 509 435 542 424 573 415 611 402 640 393 676 382 714 369 749 357 780 348 815 336 850 325 887 313 920 302 949 292 981 282 1005 275" stroke="url(#ridge)" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M-10 611 232 532 239 534 477 456 486 456 721 379 728 377 1004 287" stroke="#9b8e74" stroke-width=".8" opacity=".45"/>
+  <path d="m91 576 24-8 6 2 23-8m190-63 31-10 9 1 33-11m194-63 24-8 13-2 18-6m188-60 32-11 8 1 25-9" stroke="#d4b48b" stroke-width=".8" opacity=".4"/>
+
+  <!-- Sparse ridge grasses and a small ruin. -->
+  <g stroke="#afa080" stroke-width="1" stroke-linecap="round" opacity=".65">
+    <path d="m168 546 1-11m-1 10-5-7m7 7 4-9m213 38-2-10m2 9 4-7m-4 7-6-3m277-85-1-13m1 12 6-8m-7 7-5-6m153-40 2-11m-2 10-4-7m5 7 5-5"/>
+  </g>
+  <g fill="#a49d82">
+    <path d="m925 301 48-16 2 4-49 16Z" opacity=".7"/>
+    <path d="m934 294-1-35 6-1 1 34Z"/><path d="m947 290-1-33 6-1 1 32Z"/>
+    <path d="m961 285-1-24 5 4 2 18Z" opacity=".75"/>
+    <path d="m929 259 27-4 1-5-29 4Z"/><path d="m930 251 26-4-13-4Z" opacity=".75"/>
+    <path d="m932 260 8-1v3l-8 1Zm13-2 8-1v3l-8 1Z"/>
+  </g>
+  <g stroke="#3b5051" stroke-width=".8" opacity=".65"><path d="m936 265 1 25m12-28 1 23"/></g>
+  <path d="m909 302 6-3 6 1 3-3 6 1m46-16 7-3 7 1 5-3" stroke="#a69b7d" stroke-width="1.6" opacity=".7"/>
+
+  <!-- Atmospheric finish. -->
+  <path fill="url(#shade)" d="M0 0H1000V650H0Z"/>
+  <path fill="#fff" filter="url(#grain)" opacity=".6" d="M0 0H1000V650H0Z"/>
+</svg>

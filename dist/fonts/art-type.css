@@ -1,0 +1,20 @@
+/* Ma Shan Zheng — SIL OFL 1.1. Both font files are served locally.
+   The current-game subset loads first. Future names use the identical complete
+   handwriting face, never a mixture of handwritten and Songti characters. */
+@font-face {
+  font-family: 'Sisyphus Brush';
+  src: url('MaShanZheng-game.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Sisyphus Brush Full';
+  src: url('MaShanZheng-full.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  --art-font: 'Sisyphus Brush', 'Sisyphus Brush Full', 'Songti SC', 'STSong', serif;
+}

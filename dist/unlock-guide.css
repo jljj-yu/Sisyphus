@@ -1,0 +1,28 @@
+.unlock-guide{position:fixed;inset:0;z-index:1400;pointer-events:none;color:#243834;font-family:system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+.unlock-guide[hidden],.unlock-focus[hidden]{display:none!important}
+.unlock-focus{position:fixed;border:2px solid #e9c47f;border-radius:8px;box-shadow:0 0 0 3px #354940,0 0 0 9999px #15231d12;pointer-events:none;transition:left .16s ease-out,top .16s ease-out,width .16s ease-out,height .16s ease-out}
+.unlock-note{position:fixed;pointer-events:auto;box-sizing:border-box;padding:18px 20px 16px;border-radius:4px;background:#f5edd9;color:#243834;box-shadow:0 8px 30px #16271d40;max-height:calc(100dvh - 24px);overflow:auto;text-align:left}
+.unlock-note::before{content:"";display:block;height:3px;background:#a07843;position:absolute;inset:0 0 auto}
+.unlock-note-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.unlock-stamp{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:650;color:#735127}
+.unlock-stamp svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5}
+.unlock-note button{font:inherit;cursor:pointer;touch-action:manipulation}
+.unlock-note .unlock-dismiss{margin:-8px -8px -8px 0;padding:8px;width:36px;min-height:36px;border:0;background:transparent;color:#3b5049;font-size:24px;line-height:20px}
+.unlock-note .unlock-course{font-size:12px;line-height:1.5;margin:13px 0 5px;color:#5e6556}
+.unlock-note .unlock-title{font-family:"Sisyphus Brush","Songti SC",serif;font-size:25px;font-weight:400;line-height:1.25;margin:0 0 11px;color:#243834;letter-spacing:0}
+.unlock-note .unlock-copy{font-size:14px;line-height:1.8;margin:0;color:#3d4b3f}
+.unlock-note-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px}
+.unlock-note .unlock-skip{background:none;border:0;padding:8px 0;color:#5e6556;font-size:12px;line-height:1.5;text-decoration:underline;text-underline-offset:4px}
+.unlock-note .unlock-next{border:0;background:#304e42;color:#fff5dc;min-height:42px;border-radius:3px;padding:10px 14px;font-size:13px;line-height:1.4;font-weight:650;max-width:190px}
+.unlock-note .unlock-next:hover{background:#203c31}.unlock-note .unlock-dismiss:hover{background:#dfd5bd}
+.unlock-note button:focus-visible{outline:3px solid #ad7335;outline-offset:3px}
+.unlock-note::selection,.unlock-note ::selection{background:#a4783c;color:#fff7e7}
+.unlock-note{scrollbar-color:#a79c80 #f5edd9;scrollbar-width:thin}
+.unlock-announcement{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.unlock-enter{animation:unlock-paper-in .42s cubic-bezier(.2,.8,.2,1) both}
+.unlock-enter .unlock-stamp svg{animation:unlock-seal-in .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes unlock-paper-in{from{transform:translateY(10px);opacity:.65}to{transform:translateY(0);opacity:1}}
+@keyframes unlock-seal-in{from{transform:scale(1.6) rotate(-20deg);opacity:.1}to{transform:scale(1) rotate(0);opacity:1}}
+@media(max-width:480px){.unlock-note{padding:15px 16px 14px}.unlock-note .unlock-title{font-size:22px}.unlock-note .unlock-copy{font-size:13px;line-height:1.7}.unlock-note-actions{gap:8px}.unlock-note .unlock-next{max-width:170px}.unlock-note .unlock-skip{max-width:95px}}
+@media(prefers-reduced-motion:reduce){.unlock-enter,.unlock-enter .unlock-stamp svg{animation:none}.unlock-focus{transition:none}}
+.reduce-motion .unlock-enter,.reduce-motion .unlock-enter .unlock-stamp svg{animation:none}.reduce-motion .unlock-focus{transition:none}

@@ -1,0 +1,27 @@
+{
+  "family": "Ma Shan Zheng",
+  "author": "The Ma Shan Zheng Project Authors",
+  "source": "https://github.com/google/fonts/tree/main/ofl/mashanzheng",
+  "originalFile": "https://raw.githubusercontent.com/google/fonts/main/ofl/mashanzheng/MaShanZheng-Regular.ttf",
+  "originalSha256": "6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb",
+  "license": "SIL Open Font License 1.1",
+  "licenseFile": "MaShanZheng-OFL.txt",
+  "servedLocally": true,
+  "downloaded": "2026-12-07",
+  "strategy": "Current game glyph subset first, identical complete font as local fallback for future names.",
+  "originalUnicodeGlyphs": 7015,
+  "subsetUnicodeGlyphs": 1033,
+  "runtimeSourceChineseGlyphs": 920,
+  "missingChineseGlyphs": [],
+  "subsetCharacters": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~°±×“”−、。「」一七万三上下不与且世丘东两个中丰为主久之乐乘九乞也书买了事二于云五亘亚些交产亮亲人亿今仍从他代以们件价任份伍众优会传伯估伴伸似但位低住体何余佛作你佳使例依侧便俄保信倍倦值停储像儿先光入全八六共关具典内册再写冠冰决冷准减几凡出击分切刚创初利别到制刻削前副力功加务动助努劳勃勒包化北匹十升半华协卑单南卡印即却卷卸历厚原去叁参又双发取受变叙叠口古另只可台史右各合同名后向否吧听启吸吹周呼命和品响哪唤喜嘱器囊四回因围国图圆土在地场均坐块坚坠坡坦型垒埃城基堆塑塔塞填境增墨壁士声壹处备复夕外多大天太央失头夸奇奏契套奥女好如始娘娜子存学它宇守安完宙定实宠富寰对导将小少尔尘尚就尺尼尽尾局层屈屋屑展属履山岗岛岩岳峨峰巅川州工巨己已市布希帕带帮常幅干平并幻序应底度座延建开异式引弗弧弱弹强当录形影往征待很徒得微德徽心必忆忒志忘快态怎思急性总恒恢息悄悬情想愈意感愿慢慧懂戏成我或戴所扇手才扎打托扣扩批找承把折护披抵担拉拔拖拟择括拾持挂指按换据掉掌掠探接控推提插握搭摩撞操攀攒支收改放故效散数整文料斯新方旁旅旋族无日旧时明星是昼显晨普景晰智暂暗更曾替最月有朗木未本机材条来松板极构林枚果架柔查标栈栏树株样核根格案桌桑档梦梯森棱楼槛槽模横橱次欢欧款歇止正此步段毅每比气水永求汐江沃沉没河油沿法泰洋洲测浏浮海涅消涨清渐渡温游湖源滑滚满漫潮火灭灰灶点炼烬热然照熟燥父片版物状独猫率玛玩环现珠球理琉璃瓜生用甫由甲画界留略疲痕登白百的皆皮盆盈益盖盘目直相盾眉看真眼着睡知短石矿础确碎磐磨示祈祝神福离种秒积移稀程稍稳穆空穿窄窗立站章第等答策筛签简算管米类粗精系素索累红约级纳纵纹线练终经结绕绘给继续维绵绿缓缕缘缝缠缩网罗置美群翻翼老考者而耗耳肆肥肩背胸能脉脊脚腊腰腿臂自至舆舍良色节花芽若范草莲获落蒙蓄蓝薄藏虚虹行衡衣表被袭装西要覆见观视览角解触计认让议记许设证识试诗话该详说请读调谈谕谟象贝购贰费资赋赠赤赫赭走赶起超越足距跨路跳踏身转轮轻较辉辨辰边达迁过迎运近返还这进远连迪追退选透逐递途通速造逢遇道遗遥邀那部都配醒里重量金钟钮铜铠铭银铺锁锤键长门闭问闲间阁阅阳阶阻阿际陆限陕陡除险陪随隐隙难雅雨雪雷雾需霆霓青静非面靴鞋韧音页顶项预领颗题额风馈首马验高魂鱼鲸鸟鸣鹰黄默龙！（）＋，：；？",
+  "files": {
+    "MaShanZheng-game.woff2": {
+      "bytes": 402124,
+      "sha256": "b96f42cae256b6729af722542db3478c3b148d8b9d2e88b70c3f266dbed8d4af"
+    },
+    "MaShanZheng-full.woff2": {
+      "bytes": 3250236,
+      "sha256": "182722310a87f1560d65910ab98b4b0b88986a201ad1d2e9d4cbacbe15487186"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+/* Match preserveAspectRatio="xMidYMid slice" on the live character layer. */
+#mountain-road-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+#scene.falling #slope-rig .boulder-contact { opacity: 0; }
+/* The climber leaves the push position while the stone passes. */
+#scene.falling #height-pin,
+body:has(#scene.falling) #character-interact {
+  visibility: hidden;
+  pointer-events: none;
+}

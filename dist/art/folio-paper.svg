@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="150" viewBox="0 0 220 150">
+  <defs>
+    <filter id="paper" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".67 .47" numOctaves="3" seed="9" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 .22  0 0 0 0 .14  0 0 0 0 .06  .055 .049 .042 0 -.052"/>
+    </filter>
+  </defs>
+  <path filter="url(#paper)" d="M0 0H220V150H0Z"/>
+  <g fill="none" stroke-width=".75">
+    <path stroke="#fff" opacity=".055" d="M31 7l8-3M92 43q7 3 11-1M6 90l9-1M199 100l14-5M145 85q6 4 11 2M54 78l7-4M28 119l3 2M93 134l19-4M132 132l-7 1M166 46l4-3M204 27l7-1M25 39q12-1 14-4"/>
+    <path stroke="#5c472b" opacity=".06" d="M12 8l9-1M71 17q7 0 8-3M42 29l7-2M90 65l2-2M55 102q0 3 8 1M124 141l13-2M89 109l5 2M76 122l-2 6M182 82q-5 3-9 1M166 95l4-4M215 78l-1-3M167 127l15-1M126 41l8 1M184 11q6-4 10-3"/>
+  </g>
+</svg>

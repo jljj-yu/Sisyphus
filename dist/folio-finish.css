@@ -1,0 +1,668 @@
+/* 共用的半透明纸面。画面、标题和主要操作先于装饰，边缘以山色描线。
+   §1.4.3 / §6.1.1 / §7.2 / §8.2 */
+.world-ui {
+  --ink-stroke:url("art/folio-stroke.svg") center/100% 100% no-repeat;
+  --ink-wash:color-mix(in srgb,var(--scene-accent) 14%,transparent);
+  --ink-medium:color-mix(in srgb,var(--scene-accent) 24%,transparent);
+  --ink-rule:linear-gradient(to right,transparent,var(--ink-medium) 15%,var(--ink-wash) 88%,transparent);
+  --page-grain:url("art/folio-paper.svg");
+  --sheet-paper:var(--scene-raised);
+  --sheet-ink:color-mix(in srgb,var(--scene-ink) 55%,black);
+  --sheet-muted:color-mix(in srgb,var(--scene-muted) 55%,black);
+  --sheet-light:blur(5px) contrast(.68) brightness(1.18);
+  --sheet-opacity:66%;
+  --sheet-radius:18px;
+  --sheet-edge:color-mix(in srgb,var(--scene-accent) 36%,transparent);
+  --sheet-glint:color-mix(in srgb,var(--scene-raised) 74%,white);
+  --sheet-engraving:color-mix(in srgb,var(--scene-accent) 72%,var(--scene-ink));
+  --sheet-label:color-mix(in srgb,var(--sheet-ink) 76%,var(--scene-accent));
+  --sheet-railing:linear-gradient(var(--ink-medium),var(--ink-wash));
+  --page-trim:url("art/folio-landmarks.svg");
+}
+.world-ui[data-ui-family=woodland]{
+  --sheet-railing:linear-gradient(var(--sheet-edge),transparent 38%,transparent 66%,var(--sheet-edge));
+}
+.world-ui[data-ui-family=snow]{
+  --sheet-railing:linear-gradient(var(--sheet-edge),var(--sheet-glint),var(--sheet-edge));
+}
+.world-ui[data-ui-family=desert]{
+  --sheet-railing:repeating-linear-gradient(var(--sheet-edge) 0 8px,transparent 8px 10px,var(--sheet-edge) 10px 12px,transparent 12px 14px);
+}
+.world-ui[data-ui-family=metal]{
+  --sheet-railing:repeating-linear-gradient(var(--sheet-edge) 0 16px,transparent 16px 18px);
+}
+.world-ui[data-ui-family=archive]{
+  --sheet-railing:repeating-linear-gradient(var(--sheet-edge) 0 3px,transparent 3px 6px);
+}
+.world-ui[data-ui-family=celestial]{
+  --sheet-paper:var(--scene-surface);
+  --sheet-ink:color-mix(in srgb,var(--scene-ink) 65%,white);
+  --sheet-muted:color-mix(in srgb,var(--scene-muted) 48%,white);
+  --sheet-glint:color-mix(in srgb,var(--scene-accent) 58%,var(--scene-raised));
+  --sheet-light:blur(5px) brightness(.55);
+  --sheet-railing:repeating-linear-gradient(var(--sheet-edge) 0 1px,transparent 1px 5px);
+}
+
+/* 每行都是独立画的山形或纹样。行高与图幅等比改变，不拉伸四角。 */
+.world-ui[data-ui-theme="hill"]{--engraving:0}
+.world-ui[data-ui-theme="taishan"]{--engraving:1}
+.world-ui[data-ui-theme="huangshan"]{--engraving:2}
+.world-ui[data-ui-theme="huashan"]{--engraving:3}
+.world-ui[data-ui-theme="emei"]{--engraving:4}
+.world-ui[data-ui-theme="fuji"]{--engraving:5}
+.world-ui[data-ui-theme="alpine"]{--engraving:6}
+.world-ui[data-ui-theme="puncak"]{--engraving:7}
+.world-ui[data-ui-theme="snow"]{--engraving:8}
+.world-ui[data-ui-theme="savanna"]{--engraving:9}
+.world-ui[data-ui-theme="denali"]{--engraving:10}
+.world-ui[data-ui-theme="aconcagua"]{--engraving:11}
+.world-ui[data-ui-theme="everest"]{--engraving:12}
+.world-ui[data-ui-theme="mars"]{--engraving:13}
+.world-ui[data-ui-theme="asteroid"]{--engraving:14}
+.world-ui[data-ui-theme="city"]{--engraving:15}
+.world-ui[data-ui-theme="babel"]{--engraving:16}
+.world-ui[data-ui-theme="library"]{--engraving:17}
+.world-ui[data-ui-theme="endless-library"]{--engraving:18}
+.world-ui[data-ui-theme="memory-archive"]{--engraving:19}
+.world-ui[data-ui-theme="cosmos"]{--engraving:20}
+.world-ui[data-ui-theme="universe-spine"]{--engraving:21}
+
+.world-ui :is(#world-drawer.is-open,#assistant-panel,#modal[open],#modal:has(#atlas-map),.unlock-note){
+  --scene-ink:var(--sheet-ink);
+  --scene-muted:var(--sheet-muted);
+  --sheet-hairline:linear-gradient(90deg,transparent,var(--sheet-edge) 26%,var(--sheet-edge) 74%,transparent);
+  --trim-rails:
+    var(--sheet-railing) left 5px center / 1px calc(100% - 40px) no-repeat,
+    var(--sheet-railing) right 5px center / 1px calc(100% - 40px) no-repeat,
+    var(--sheet-hairline) center bottom 5px / calc(100% - 36px) 1px no-repeat;
+  isolation:isolate;
+  color:var(--scene-ink);
+  border:0;
+  border-radius:var(--sheet-radius);
+  background:var(--sheet-paper);
+  background:
+    var(--trim-rails),var(--page-grain) repeat,
+    linear-gradient(145deg,
+      color-mix(in srgb,var(--sheet-paper) calc(var(--sheet-opacity) + 9%),transparent),
+      color-mix(in srgb,var(--sheet-paper) var(--sheet-opacity),transparent) 72%,
+      color-mix(in srgb,var(--sheet-paper) calc(var(--sheet-opacity) + 5%),transparent));
+  box-shadow:0 5px 18px #111c2629, inset 0 1px var(--sheet-glint),inset 0 0 0 1px var(--sheet-edge);
+  -webkit-backdrop-filter:var(--sheet-light);
+  backdrop-filter:var(--sheet-light);
+}
+.world-ui :is(#world-drawer.is-open,#assistant-panel,#modal[open],.unlock-note){--trim-size:16px}
+.world-ui :is(#world-drawer.is-open,#assistant-panel,#modal[open],.unlock-note)::before{
+  display:block;content:"";pointer-events:none;position:absolute;
+  inset:1px auto auto 50%;transform:translateX(-50%);
+  width:calc(9.6 * var(--trim-size));height:var(--trim-size);
+  border:0;box-shadow:none;border-radius:0;z-index:1;
+  background:var(--sheet-engraving);opacity:.82;
+  --engraving-offset:calc(var(--engraving,0) * 100% / 21);
+  -webkit-mask:var(--page-trim) center var(--engraving-offset) / 100% 2200% no-repeat;
+  mask:var(--page-trim) center var(--engraving-offset) / 100% 2200% no-repeat;
+}
+.world-ui #modal[open]:has(#route-dialog)::before{
+  background:var(--scene-chrome-ink);
+}
+.world-ui #world-drawer.is-open{padding-top:6px}
+.world-ui #modal[open]::backdrop{
+  background:color-mix(in srgb,var(--scene-chrome) 42%,transparent);
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+}
+/* 原生对话框打开时，纸下只留山景，避免控件文字与正文重叠。 */
+.world-ui:has(#modal[open]) :is(.topbar,.world-tools,.scene-caption,.scene-status,.slope-badge,.height-pin,.push-bar,.scene-bottom,.oracle-launch,#actor,#world-drawer,#assistant-panel,#equipment-orbit,.unlock-note),
+.world-ui[data-open-panel=assistant][data-traveller-side=right] #route-launch{visibility:hidden}
+.world-ui #modal[open] :is(.character-choice,.stone-choice,.jm-viewport){
+  border-radius:calc(var(--sheet-radius) - 5px);
+}
+.world-ui #modal[open] :is(.character-choice,.stone-choice)[aria-pressed=true]{
+  background:color-mix(in srgb,var(--scene-raised) 65%,transparent);
+  box-shadow:inset 0 -2px var(--scene-accent),inset 0 0 0 1px var(--ink-medium);
+}
+.world-ui #modal[open] :is(.eyebrow,.modal-subtitle,.wardrobe-match,.text-button){
+  color:var(--sheet-label);
+}
+.world-ui #assistant-panel .assistant-field select{
+  appearance:none;
+  background:var(--ink-rule) bottom / 100% 1px no-repeat;
+  color:var(--scene-ink);
+  border:0;padding:6px 14px 6px 6px;
+}
+.world-ui #assistant-panel .assistant-field{position:relative}
+.world-ui #assistant-panel .assistant-field::after{
+  content:"";position:absolute;top:calc(50% - 4px);right:2px;
+  border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;
+  width:5px;height:5px;transform:rotate(45deg);pointer-events:none;
+}
+.world-ui #fall-overlay #continue{border-radius:var(--sheet-radius)}
+.world-ui #fall-overlay .return-sun{color:color-mix(in srgb,var(--scene-edge) 45%,var(--scene-chrome-ink))}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  .world-ui{--sheet-opacity:84%}
+}
+@media(max-width:600px),(max-height:560px){
+  .world-ui{--sheet-radius:14px}
+  .world-ui :is(#world-drawer.is-open,#assistant-panel,#modal[open],.unlock-note){
+    --trim-size:13px;
+  }
+}
+@media(max-height:560px){
+  .world-ui #world-drawer.is-open{padding-top:4px;--trim-size:10px}
+}
+@media(max-height:356px){
+  .world-ui #world-drawer.is-open{padding-top:0;--trim-size:8px}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
+  .world-ui :is(#world-drawer.is-open,#assistant-panel,#modal[open],#modal:has(#atlas-map),.unlock-note){
+    background:var(--sheet-paper);
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+  }
+}
+.world-ui #world-drawer .growth-top,
+.world-ui #assistant-panel header {
+  isolation:isolate;
+  position:relative;
+}
+.world-ui #world-drawer .growth-top::after,
+.world-ui #assistant-panel header::after {
+  content:""; display:block; position:absolute; inset:auto 4% 2px;
+  height:1.5px; width:auto; transform:none; border:0;
+  border-radius:64% 26% 31% 48%;
+  background:linear-gradient(to right,transparent,var(--scene-edge) 9%,var(--scene-edge) 23%,var(--ink-wash) 66%,transparent);
+  pointer-events:none;
+}
+.world-ui #assistant-panel header::after {bottom:-8px}
+.world-ui #world-drawer .growth-top::before {content:none}
+.world-ui #world-drawer h2, .world-ui #assistant-panel h2{
+  position:relative;
+  text-shadow:0 1px 3px var(--scene-raised);
+}
+.world-ui #world-drawer h2::after, .world-ui #assistant-panel h2::after {
+  content:""; position:absolute;
+  left:calc(100% + 4px);height:.75em;width:.58em;top:15%;
+  background:url("art/folio-seal.svg") center/contain no-repeat;
+  transform:rotate(4deg);
+}
+.world-ui #world-drawer .fold-button,
+.world-ui #assistant-panel .fold-button{
+  color:var(--scene-ink);
+  font:16px/1.1 var(--name-font);
+  letter-spacing:.03em;
+  text-shadow:0 1px 3px var(--scene-raised);
+}
+.world-ui .fold-button span{font:15px/1 var(--body-font)}
+.world-ui #world-drawer .fold-button:hover,
+.world-ui #assistant-panel .fold-button:hover{
+  text-decoration:underline;text-underline-offset:4px;background:none;
+}
+.world-ui #world-drawer .growth-panel {
+  scrollbar-width:thin;
+  scrollbar-color:var(--scene-edge) transparent;
+}
+.world-ui #world-drawer .growth-panel::-webkit-scrollbar {width:8px}
+.world-ui #world-drawer .growth-panel::-webkit-scrollbar-thumb {
+  background-color:var(--scene-edge);background-clip:padding-box;
+  border-left:2px solid transparent;
+}
+
+/* Brush load varies slightly at the ends of the action strokes. */
+.world-ui #world-drawer :is(.buy-button,.claim-button,.batch-controls button,.inventory-filter button,.secondary),
+.world-ui #modal .god-conversation .primary {
+  position:relative;isolation:isolate;
+  background:none; box-shadow:none;
+}
+.world-ui #world-drawer :is(.buy-button,.claim-button,.batch-controls button,.inventory-filter button,.secondary)::before,
+.world-ui #modal .god-conversation .primary::before {
+  content:"";display:block;position:absolute;inset:-3px -2px;
+  z-index:-1;pointer-events:none;border:0;transform:none;box-shadow:none;
+  background:var(--ink-wash);
+  -webkit-mask:var(--ink-stroke);mask:var(--ink-stroke);
+}
+.world-ui #world-drawer :is(.buy-button,.claim-button,.eq-equip):enabled,
+.world-ui #world-drawer :is(.batch-controls,.inventory-filter) button[aria-pressed=true]{
+  color:var(--scene-on-accent);
+}
+.world-ui #world-drawer :is(.buy-button,.claim-button,.eq-equip):enabled::before,
+.world-ui #world-drawer :is(.batch-controls,.inventory-filter) button[aria-pressed=true]::before,
+.world-ui #modal .god-conversation .primary::before{
+  background:var(--page-grain),var(--scene-accent);
+}
+.world-ui #world-drawer :is(.inventory-filter,.batch-controls) button[aria-pressed=false]::before {
+  background:transparent;
+}
+.world-ui #world-drawer :is(.inventory-filter,.batch-controls) button[aria-pressed=false]:hover::before {
+  background:var(--ink-wash);
+}
+.world-ui #world-drawer .secondary:not(.eq-equip):enabled {
+  color:var(--scene-ink);
+}
+.world-ui #world-drawer :is(.secondary:not(.eq-equip):enabled:hover,.buy-button:disabled,.claim-button:disabled)::before {
+  background:var(--ink-medium);
+}
+.world-ui #world-drawer :is(.buy-button:disabled,.claim-button:disabled,.item-actions button:disabled) {
+  color:var(--scene-muted); opacity:1;
+}
+.world-ui #world-drawer .talk-button {
+  border:0;
+  color:var(--sheet-label);
+  background:var(--ink-rule) left bottom/100% 2px no-repeat;
+}
+.world-ui #world-drawer .talk-button:hover {color:var(--scene-ink)}
+.world-ui #world-drawer :is(.card-icon,.eq-item-art,.god-portrait) {
+  background-color:transparent;
+  border:0;box-shadow:none;
+}
+.world-ui #world-drawer .card-icon {
+  background-image:radial-gradient(ellipse at 50% 50%,var(--ink-medium),var(--ink-wash) 47%,transparent 72%);
+  transform:rotate(-4deg);
+}
+.world-ui #world-drawer .card-icon svg{transform:rotate(4deg)}
+.world-ui #world-drawer :is(.eq-item-art,.god-portrait) {
+  filter:drop-shadow(0 2px 2px #251f152b);
+}
+.world-ui #world-drawer .god-status {
+  background:none;
+  padding-inline:0;
+  color:var(--scene-muted);
+}
+.world-ui #world-drawer .god-status.ready {color:var(--sheet-label);font-weight:600}
+.world-ui #world-drawer .god-status.ready::before{content:"✧ ";font-size:1.15em}
+
+/* The only per-card boundaries are soft pigment lines. */
+.world-ui #world-drawer :is(.training-card,.upgrade-card.eternal-card,.god-card+.god-card,.gear-module-title,.eq-item,.eq-enhancement,.quest-card,.training-summary) {
+  border-color:transparent;
+}
+.world-ui #world-drawer :is(.upgrade-card.eternal-card,.god-card+.god-card,.gear-module-title,.eq-item,.eq-enhancement,.quest-card){
+  background-image:var(--ink-rule);background-repeat:no-repeat;
+  background-position:50% 0;background-size:100% 1px;
+}
+.world-ui #world-drawer .gear-module-title{background-position:50% 100%}
+.world-ui #world-drawer .training-card {
+  background:linear-gradient(transparent,var(--ink-medium) 26%,var(--ink-medium) 80%,transparent) left/1px 100% no-repeat;
+}
+.world-ui #world-drawer .training-nav{color:var(--scene-ink)}
+.world-ui #world-drawer .training-change strong {
+  color:var(--scene-ink);
+  color:color-mix(in srgb,var(--scene-ink) 76%,var(--scene-accent));
+}
+.world-ui #world-drawer .thin-track{background:var(--ink-wash);border-radius:4px}
+.world-ui #world-drawer .thin-track i{border-radius:inherit}
+.world-ui #world-drawer .training-summary .batch-controls button{
+  font-variant-numeric:tabular-nums;
+}
+.world-ui #world-drawer .inventory-filter button {font-size:16px}
+.world-ui #world-drawer .eq-item .card-title h3{font-size:21px}
+.world-ui #world-drawer .equipment-slot {
+  background:radial-gradient(ellipse closest-side at 50% 34%,var(--ink-wash),transparent 100%);
+  color:var(--scene-ink);
+  border:0;
+}
+.world-ui #world-drawer .equipment-slot.occupied {
+  background:radial-gradient(ellipse 52% 42% at 50% 36%,color-mix(in srgb,var(--gear-accent,var(--scene-edge)) 24%,transparent),transparent);
+}
+.world-ui #world-drawer .equipment-slot>button:first-child:hover {background:none}
+.world-ui #world-drawer .equipment-slot .unequip{text-decoration:underline;text-underline-offset:3px}
+.world-ui #world-drawer .equipment-slot :is(.eq-slot-label,strong){font-size:14px}
+.world-ui #world-drawer .equipment-slot button:is(:focus-visible,:hover) svg{filter:drop-shadow(0 1px 2px var(--scene-edge))}
+/* Keep the outfit visible. Only the miniature illustration gets a paper disc. */
+.world-ui #equipment-orbit .orbit-slot{
+  background:transparent;box-shadow:none;
+  isolation:isolate;
+  color:var(--scene-chrome-ink);
+  text-shadow:0 1px 2px #101b22,0 2px 5px #101b22;
+}
+.world-ui #equipment-orbit .orbit-slot::before {
+  content:"";position:absolute;inset:-3px -16px -3px 22px;z-index:-1;
+  background:radial-gradient(ellipse closest-side,#101b22af,transparent);
+}
+.world-ui #equipment-orbit .orbit-slot::after {
+  content:"";position:absolute;left:5px;top:7px;width:46px;height:46px;z-index:-1;
+  transform:rotate(8deg);
+  background:var(--page-grain),radial-gradient(ellipse at 40% 30%,var(--scene-raised),var(--scene-surface));
+  box-shadow:0 1px 3px #101b2240;
+  border-radius:50%;
+}
+.world-ui #equipment-orbit .orbit-slot:hover::after {
+  background:var(--page-grain),var(--scene-raised);
+  transform:rotate(-5deg) scale(1.09);
+}
+.world-ui #equipment-orbit .orbit-slot span{font-size:17px;align-self:end}
+.world-ui #equipment-orbit .orbit-slot small{color:inherit;align-self:start;font-size:11px;padding-top:2px}
+.world-ui #equipment-orbit .orbit-slot svg{filter:drop-shadow(0 2px 1px #241e1620)}
+
+.world-ui #assistant-panel .assistant-field option{background:var(--scene-raised)}
+.world-ui #assistant-panel .assistant-toggle,
+.world-ui #assistant-panel .assistant-status{border-color:var(--ink-wash)}
+@media (max-width:600px) {
+  .world-ui #world-drawer .fold-button {font-size:15px}
+  .world-ui #world-drawer .eq-item .card-title h3{font-size:19px}
+}
+@media (max-height:560px) and (min-width:601px){
+  .world-ui #world-drawer .growth-top {padding-block:4px}
+  .world-ui #world-drawer .growth-top h2 {font-size:23px}
+  .world-ui #world-drawer[data-panel=training] .growth-panel{padding-top:0;padding-bottom:8px}
+  .world-ui #world-drawer .training-cards .training-card{padding-block:2px 3px}
+  .world-ui #world-drawer .training-card .card-icon{width:30px;height:30px}
+  .world-ui #world-drawer .training-progress {margin:4px 0}
+  .world-ui #world-drawer .training-card .card-bottom {margin-top:2px}
+  .world-ui #world-drawer .training-summary{gap:6px}
+  .world-ui #world-drawer .training-summary .batch-controls button {min-height:30px}
+}
+
+/* Tall folios: keep the first item's action row in view on common laptop screens. */
+.world-ui #world-drawer:is([data-panel=gear],[data-panel=gods]) .growth-panel {
+  -webkit-mask-image:linear-gradient(transparent,#000 6px,#000 calc(100% - 13px),transparent);
+  mask-image:linear-gradient(transparent,#000 6px,#000 calc(100% - 13px),transparent);
+  padding-top:8px;
+  padding-bottom:22px;
+  margin-bottom:14px;
+  scroll-padding-bottom:16px;
+}
+.world-ui #world-drawer .gear-module-title {padding-bottom:6px}
+.world-ui #world-drawer .gear-workbench .gear-module {padding-block:4px;margin-bottom:6px}
+.world-ui #world-drawer .equipment-summary {gap:3px;margin-top:0}
+.world-ui #world-drawer .equipment-summary>span {font-size:12px;padding-block:2px}
+.world-ui #world-drawer .inventory-toolbar {padding:5px 0 2px}
+.world-ui #world-drawer .inventory-toolbar .secondary {padding-inline:17px}
+.world-ui #world-drawer .inventory-filter {margin-bottom:7px}
+.world-ui #world-drawer .eq-use-guide {margin-bottom:6px;line-height:1.6}
+.world-ui #world-drawer .rarity-legend {padding-bottom:9px}
+.world-ui #world-drawer .eq-item-list {gap:4px}
+.world-ui #world-drawer .gear-workbench .item-card.eq-item {padding:10px 0}
+.world-ui #world-drawer .item-effect {margin-top:5px}
+.world-ui #world-drawer .item-compare {margin-bottom:5px}
+.world-ui #world-drawer .eq-enhancement {padding-top:6px}
+.world-ui #world-drawer .item-actions {margin-top:8px;gap:4px}
+.world-ui #world-drawer .item-actions .text-button {grid-column:auto;justify-self:stretch;font-size:12px}
+.world-ui #world-drawer .item-actions {grid-template-columns:minmax(0,1fr) minmax(0,1.56fr) 48px}
+.world-ui #world-drawer .god-card{padding:5px 6px}
+.world-ui #world-drawer .god-quote{margin:10px 0 2px;padding:6px 0}
+.world-ui #world-drawer .god-card .card-description{margin:7px 0}
+.world-ui #world-drawer .god-card .region-label{margin-block:9px}
+.world-ui #world-drawer .quest-card{padding:9px 0 2px}
+.world-ui #assistant-panel .assistant-toggle input[type=checkbox]{
+  appearance:none; -webkit-appearance:none;
+  width:40px; height:25px; border:0; border-radius:24px;
+  display:grid;place-content:center;cursor:pointer;
+  background:var(--ink-medium);margin:0;
+}
+.world-ui #assistant-panel .assistant-toggle input[type=checkbox]::before{
+  content:"";width:17px;height:17px;border-radius:50%;
+  background:var(--scene-raised);box-shadow:0 1px 2px #141a2450;
+  transform:translateX(-7px);
+  transition:transform .18s ease-out;
+}
+.world-ui #assistant-panel .assistant-toggle input[type=checkbox]:checked {background:var(--scene-accent)}
+.world-ui #assistant-panel .assistant-toggle input[type=checkbox]:checked::before {transform:translateX(7px);background:var(--scene-on-accent)}
+@media (forced-colors:active){
+  .world-ui #assistant-panel .assistant-toggle input[type=checkbox]{appearance:auto;display:block}
+}
+
+/* Keep the traveller anchored on the road. The hand holding the notebook changes
+   on opening the drawer, not when clicking a purchase or paging the carousel. */
+@media (min-width:601px){
+  .world-ui[data-traveller-side=left]:is([data-open-panel=training],[data-open-panel=eternal]) .slope-badge {
+    visibility:hidden;
+  }
+  .world-ui #world-drawer:is([data-panel=training],[data-panel=eternal]) {
+    --shelf-width:clamp(418px,37vw,526px);
+    width:min(var(--drawer-width,var(--shelf-width)),var(--shelf-width));
+    left:auto;right:20px;
+  }
+  .world-ui[data-traveller-side=right] #world-drawer:is([data-panel=training],[data-panel=eternal]){
+    left:96px;right:auto;
+  }
+  .world-ui #world-drawer[data-panel=training] .growth-panel {
+    grid-template-columns:136px minmax(0,1fr);
+    padding-inline:18px 12px;
+  }
+  .world-ui #world-drawer[data-panel=training] .growth-top {padding-block:10px 6px}
+  .world-ui #world-drawer .training-cards .training-card{padding-inline:12px}
+  .world-ui #world-drawer .training-cards .upgrade-effect{line-height:1.4}
+  .world-ui #world-drawer .training-summary{gap:8px}
+  .world-ui #world-drawer .training-summary .batch-controls{column-gap:3px}
+}
+@media (min-width:1900px){
+  .world-ui #world-drawer[data-panel=training] {--shelf-width:min(37vw,818px)}
+}
+@media (min-width:2620px) {
+  .world-ui #world-drawer[data-panel=training] {--shelf-width:min(37vw,1030px)}
+}
+@media (min-width:601px) and (max-width:1100px) {
+  .world-ui[data-traveller-side=right] #world-drawer:is([data-panel=training],[data-panel=eternal]){left:88px}
+  .world-ui #world-drawer:is([data-panel=training],[data-panel=eternal]) {--shelf-width:clamp(274px,37.5vw,407px)}
+  .world-ui #world-drawer[data-panel=training] .growth-panel {
+    grid-template-columns:116px minmax(0,1fr);
+    padding-inline:14px 10px;
+  }
+  .world-ui #world-drawer .training-summary .batch-controls button{font-size:12px;padding-inline:1px}
+  .world-ui #world-drawer .training-summary .next-discovery {line-height:1.45}
+}
+@media (min-width:601px) and (min-height:561px){
+  .world-ui[data-traveller-side=right]:is([data-open-panel=training],[data-open-panel=eternal]) .world-tools button>span {
+    position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+  }
+}
+@media (max-height:560px) and (min-width:601px) {
+  .world-ui[data-traveller-side=right] #world-drawer:is([data-panel=training],[data-panel=eternal]){left:12px}
+  .world-ui #world-drawer:is([data-panel=training],[data-panel=eternal]){right:12px}
+  .world-ui #world-drawer[data-panel=training] .growth-top {padding-block:4px 2px}
+  .world-ui #world-drawer .training-card .upgrade-effect {font-size:12px;line-height:1.23;gap:2px 5px}
+  .world-ui #world-drawer .training-summary{gap:4px}
+  .world-ui #world-drawer .training-cards .card-top{grid-template-columns:28px minmax(0,1fr) auto}
+  .world-ui #world-drawer .training-card .buy-button {min-height:36px;padding-block:6px}
+}
+@media (max-width:600px){
+  .world-ui #world-drawer[data-panel=training] .growth-top {padding-block:8px 5px}
+  .world-ui #world-drawer .training-cards .upgrade-effect {min-height:30px;font-size:12px;line-height:1.45}
+  .world-ui #world-drawer .training-progress {margin:5px 0}
+  .world-ui #world-drawer .training-cards .card-bottom {margin-top:4px}
+  .world-ui #world-drawer .training-cards .training-card {padding-block:4px 1px}
+}
+
+/* Three permanent upgrades as entries on one page. The benefit, current
+   level and engraving cost sit on the same line of sight. */
+.world-ui #world-drawer[data-panel=eternal] {max-height:min(340px,calc(100dvh - 178px))}
+.world-ui #world-drawer[data-panel=eternal] .growth-top {padding-block:9px 5px}
+.world-ui #world-drawer[data-panel=eternal] .growth-panel {
+  display:flex;flex-direction:column;gap:0;
+  padding:0 22px 12px;
+}
+.world-ui #world-drawer .eternal-banner{margin:0;gap:5px;align-items:center;padding:5px 0 8px}
+.world-ui #world-drawer .eternal-banner p {font-size:13px;line-height:1.55}
+.world-ui #world-drawer .eternal-banner svg {width:23px;height:23px}
+.world-ui #world-drawer .eternal-banner br {display:none}
+.world-ui #world-drawer .eternal-card{
+  display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;
+  gap:2px 8px;flex:none;
+  padding:7px 0 9px;
+}
+.world-ui #world-drawer .eternal-card .card-top{
+  grid-template-columns:32px auto 1fr;
+  gap:6px;
+}
+.world-ui #world-drawer .eternal-card .card-title h3{font-size:21px}
+.world-ui #world-drawer .eternal-card .card-icon{width:32px;height:32px}
+.world-ui #world-drawer .eternal-card .level{padding:0;align-self:center}
+.world-ui #world-drawer .eternal-card .card-title p,
+.world-ui #world-drawer .eternal-card .effect {display:none}
+.world-ui #world-drawer .eternal-card .card-description{margin:0;line-height:1.55;font-size:12px}
+.world-ui #world-drawer .eternal-card .card-bottom {grid-column:2;grid-row:1/3;margin:0;padding:0}
+@media (max-width:600px) {
+  .world-ui #world-drawer[data-panel=eternal] {max-height:min(392px,62dvh)}
+  .world-ui #world-drawer[data-panel=eternal] .growth-panel {padding-inline:16px}
+  .world-ui #world-drawer .eternal-card .card-bottom {grid-row:1}
+  .world-ui #world-drawer .eternal-card .card-description {grid-column:1/-1}
+  .world-ui #world-drawer .eternal-card .card-title h3 {font-size:19px}
+  .world-ui #world-drawer .eternal-card .buy-button {min-width:88px;gap:4px;padding-inline:8px}
+}
+@media (min-width:601px) and (max-height:560px){
+  .world-ui #world-drawer[data-panel=eternal] {max-height:calc(100dvh - 140px)}
+  .world-ui #world-drawer[data-panel=eternal] .growth-top {padding-block:4px 2px}
+  .world-ui #world-drawer .eternal-banner{padding-block:0}
+  .world-ui #world-drawer .eternal-card {padding-block:4px}
+  .world-ui #world-drawer .eternal-card .card-icon{width:27px;height:27px}
+  .world-ui #world-drawer .eternal-card .card-title h3{font-size:19px}
+}
+
+/* A single compact row of quantity choices leaves more room for the stone. */
+@media (max-width:1100px) {
+  .world-ui #world-drawer[data-panel=training] .growth-panel {
+    grid-template-columns:minmax(0,1fr);
+    padding:0 14px 10px;
+  }
+  .world-ui #world-drawer[data-panel=training] .training-summary{
+    padding:0 0 5px;gap:4px;
+    border:0;background:var(--ink-rule) center bottom/100% 1px no-repeat;
+  }
+  .world-ui #world-drawer .training-summary .batch-controls {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    column-gap:3px;align-items:center;
+  }
+  .world-ui #world-drawer .training-summary .batch-controls>span {display:none}
+  .world-ui #world-drawer .training-summary .panel-intro {font-size:12px;line-height:1.52}
+  .world-ui #world-drawer .training-summary .next-discovery:not([hidden]){
+    display:flex;flex-wrap:wrap;justify-content:center;gap:0 10px;
+    font-size:11px;
+  }
+  .world-ui #world-drawer .training-summary .next-discovery strong{font-size:12px}
+  .world-ui #world-drawer .training-summary .next-discovery span {display:inline}
+  .world-ui #world-drawer .training-cards .training-card {background:none;padding-inline:3px}
+  .world-ui #world-drawer .training-cards .card-top {gap:5px}
+  .world-ui #world-drawer .training-cards .card-title h3{font-size:19px}
+  .world-ui #world-drawer .growth-top h2 {letter-spacing:1px}
+  .world-ui #world-drawer .growth-top:has(.training-nav:not([hidden])) h2::after{display:none}
+  .world-ui #world-drawer .training-nav{gap:0;font-size:11px}
+  .world-ui #world-drawer .training-nav button{width:28px}
+  .world-ui #world-drawer .growth-top .fold-button {font-size:14px;padding-inline:5px}
+  .world-ui #world-drawer[data-panel=training] .growth-top {padding-inline:14px}
+  .world-ui #world-drawer[data-panel=training] .growth-top h2 {font-size:19px}
+}
+@media (min-width:601px) and (max-width:1100px) {
+  .world-ui #world-drawer[data-panel=eternal] .growth-panel{padding-inline:14px}
+  .world-ui #world-drawer .eternal-card .card-bottom {grid-row:1}
+  .world-ui #world-drawer .eternal-card .card-description {grid-column:1/-1}
+  .world-ui #world-drawer .eternal-card .card-title h3 {font-size:19px}
+  .world-ui #world-drawer .eternal-card .buy-button {min-width:86px;gap:4px;padding-inline:8px}
+  .world-ui #world-drawer[data-panel=training] .growth-top{padding-block:7px 4px}
+  .world-ui #world-drawer .training-progress{margin:5px 0}
+  .world-ui #world-drawer .training-cards .upgrade-effect{font-size:12px;line-height:1.38}
+}
+@media (min-width:601px) and (max-width:1100px) and (max-height:560px) {
+  .world-ui #world-drawer[data-panel=training] .growth-top{padding-block:3px 2px}
+  .world-ui #world-drawer .training-nav button,
+  .world-ui #world-drawer .growth-top .fold-button{height:30px;min-height:30px}
+  .world-ui #world-drawer .training-summary .batch-controls button{min-height:28px}
+  .world-ui #world-drawer .training-summary .next-discovery:not([hidden]){gap:0 5px}
+  .world-ui #world-drawer .training-cards .training-card{padding-block:2px 0}
+  .world-ui #world-drawer .training-card .upgrade-effect {font-size:12px;line-height:1.14;gap:2px 5px}
+  .world-ui #world-drawer .training-progress{margin:3px 0}
+  .world-ui #world-drawer .training-cards .card-icon {width:25px;height:25px}
+  .world-ui #world-drawer .training-card .buy-button{min-height:33px;padding-block:4px}
+  .world-ui #world-drawer[data-panel=eternal] .growth-top{padding-inline:14px}
+  .world-ui #world-drawer .eternal-card{padding-block:2px;gap:0 6px}
+  .world-ui #world-drawer .eternal-card .buy-button{min-height:32px;padding-block:3px}
+  .world-ui #world-drawer .eternal-card .card-description{line-height:1.4}
+  .world-ui #world-drawer .eternal-banner p{font-size:12px}
+}
+@media (max-width:600px) and (min-height:530px), (min-width:601px) and (max-width:760px) and (min-height:650px){
+  .world-ui #world-drawer:is([data-panel=training],[data-panel=eternal]){
+    top:68px;bottom:auto;
+  }
+}
+@media (min-width:601px) and (max-width:760px) and (min-height:650px){
+  .world-ui[data-traveller-side=right] #world-drawer:is([data-panel=training],[data-panel=eternal]) {left:20px}
+}
+@media (max-width:600px) and (min-height:530px) {
+  /* The mobile book replaces the chapter caption while open. Retain balances
+     beside the controls instead of leaving them underneath the sheet. */
+  .world-ui:is([data-open-panel=training],[data-open-panel=eternal]) .topbar .brand{display:none}
+  .world-ui:is([data-open-panel=training],[data-open-panel=eternal]) .topbar .wallets{
+    position:static;width:auto;gap:12px;justify-content:flex-start;
+  }
+  .world-ui:is([data-open-panel=training],[data-open-panel=eternal]) .topbar .wallets strong{font-size:14px}
+  .world-ui:is([data-open-panel=training],[data-open-panel=eternal]) .scene-caption{
+    visibility:hidden;
+  }
+}
+@media (min-width:361px) and (max-width:600px){
+  .world-ui #world-drawer .training-summary .batch-controls {
+    grid-template-columns:auto repeat(4,minmax(0,1fr));
+  }
+  .world-ui #world-drawer .training-summary .batch-controls>span {
+    display:block;grid-column:auto;margin:0;font-size:12px;
+  }
+}
+
+/* Keep text from peeking out underneath a brush edge. */
+@media (min-width:1101px){
+  .world-ui[data-open-panel=gear][data-traveller-side=right] .scene-caption {visibility:hidden}
+  /* 行囊在左时给护甲与衣物留出一列，避免字样透过纸面。 */
+  .world-ui[data-open-panel=gear][data-traveller-side=right]{--gear-width:min(29vw,380px)}
+  .world-ui[data-traveller-side=right] #world-drawer[data-panel=gear]{
+    left:98px; right:auto; width:var(--gear-width);
+  }
+  .world-ui[data-traveller-side=right] #equipment-orbit :is(.orbit-armor,.orbit-garment){
+    left:max(calc(106px + var(--gear-width)),calc(var(--actor-x,50vw) + var(--slot-x)));
+    transform-origin:left center;
+  }
+}
+@media (min-width:1101px) and (max-width:1300px){
+  .world-ui[data-traveller-side=right] #equipment-orbit :is(.orbit-armor,.orbit-garment){
+    transform:scale(.86);
+  }
+}
+@media (min-width:601px){
+  .world-ui[data-open-panel=gear]:not([data-traveller-side=right]) :is(.scene-status,.slope-badge,.oracle-launch),
+  .world-ui[data-open-panel=gods] .slope-badge {visibility:hidden}
+  .world-ui[data-open-panel=assistant][data-traveller-side=left] #assistant-panel{
+    left:auto;right:26px;
+  }
+  .world-ui[data-open-panel=assistant][data-traveller-side=left] :is(.slope-badge,.oracle-launch) {visibility:hidden}
+}
+@media (min-width:601px) and (max-width:1100px){
+  .world-ui[data-open-panel=gear] :is(.scene-status,.slope-badge,.oracle-launch){visibility:hidden}
+}
+@media (min-width:601px) and (max-height:560px){
+  .world-ui:is([data-open-panel=training],[data-open-panel=eternal],[data-open-panel=assistant])[data-traveller-side=right] :is(.scene-caption,.scene-bottom),
+  .world-ui:is([data-open-panel=training],[data-open-panel=eternal],[data-open-panel=assistant])[data-traveller-side=left] :is(.scene-status,.oracle-launch,.slope-badge){
+    visibility:hidden;
+  }
+}
+@media (min-width:601px) and (max-width:780px) and (max-height:560px){
+  .world-ui[data-open-panel][data-traveller-side=left] #route-launch,
+  .world-ui[data-open-panel=gear] #route-launch{visibility:hidden}
+}
+@media (max-width:600px){
+  .world-ui[data-open-panel] .oracle-launch {visibility:hidden}
+  .world-ui:is([data-open-panel=gear],[data-open-panel=gods],[data-open-panel=assistant]) #route-launch {visibility:hidden}
+  .world-ui[data-open-panel=assistant] :is(.height-pin,.push-bar,.scene-bottom,.slope-badge,.scene-status){visibility:hidden}
+  @supports (-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px)){
+    .world-ui #assistant-panel{--sheet-opacity:76%}
+  }
+  .world-ui #world-drawer .training-cards .training-card {padding-block:3px 0}
+  .world-ui #world-drawer[data-panel=training] .growth-top {padding-block:6px 2px}
+  .world-ui #world-drawer .training-cards .upgrade-effect {line-height:1.34}
+}
+/* Older phones held sideways still need the fourth preview line and purchase
+   row to fit together. Keep the scrollable carousel inside its touch area. */
+@media (min-width:601px) and (max-width:1100px) and (max-height:356px){
+  .world-ui #world-drawer[data-panel=training] {
+    --shelf-width:clamp(244px,38vw,336px);
+    bottom:72px;max-height:calc(100dvh - 121px);right:7px;
+  }
+  .world-ui[data-traveller-side=right] #world-drawer[data-panel=training]{left:7px}
+  .world-ui #world-drawer[data-panel=training] .growth-top{padding:2px 10px 0}
+  .world-ui #world-drawer[data-panel=training] .growth-top h2{font-size:17px}
+  .world-ui #world-drawer[data-panel=training] .growth-panel{padding:0 10px 8px}
+  .world-ui #world-drawer .training-cards .upgrade-effect{line-height:1.08;gap:1px 3px;font-size:11px}
+  .world-ui #world-drawer .training-summary .batch-controls button{min-height:26px;padding-block:2px}
+  .world-ui #world-drawer[data-panel=training] .training-summary {padding-bottom:3px}
+  .world-ui #world-drawer .training-cards .training-card{padding-block:1px 0}
+  .world-ui #world-drawer .training-cards .card-icon,
+  .world-ui #world-drawer .training-cards .card-icon svg{height:22px;width:22px}
+  .world-ui #world-drawer .training-cards .card-title h3{font-size:17px}
+  .world-ui #world-drawer .training-cards .level {font-size:11px}
+  .world-ui #world-drawer .training-cards .buy-button {font-size:12px;gap:3px;padding-inline:10px}
+}
+

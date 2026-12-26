@@ -1,0 +1,728 @@
+/* Oil-painted mountain plates, quiet paper margins and one vermilion action.
+   Refactoring UI: §2.4 hierarchy; §3.6 group spacing; §6.2 honest depth; §7.2 readable captions.
+   Existing palette retained. Canvas and push action lead; unlocked notebook entries follow. */
+:root {
+  color-scheme: light;
+  --bg: #eee9dc;
+  --panel: #f6f1e5;
+  --panel2: #e7e0d0;
+  --line: #bcb39f;
+  --gold: #a84431;
+  --gold-dim: #806a45;
+  --text: #283739;
+  --muted: #68706a;
+  --teal: #526e62;
+  --ink: #283739;
+  --paper: #f6f1e5;
+  --red: #a84431;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --type-small: 12px;
+  --type-body: 14px;
+  --type-title: 20px;
+  --paper-muted: #656656;
+  --paper-line: #bcb39f;
+  --shadow-control: 0 2px 3px #342b2124;
+  --shadow-dialog: 0 16px 48px #1c282b38;
+  --serif: 'Songti SC', 'STSong', 'Noto Serif SC', SimSun, Georgia, serif;
+}
+
+[hidden] { display: none !important; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+}
+
+/* Texture belongs to the painted plates; paper remains quiet enough to read. */
+body::before { display: none; }
+::selection { background: #d6bba5; color: var(--ink); }
+a { text-underline-offset: .2em; }
+button, input { accent-color: var(--red); }
+:root { scrollbar-color: #a59b82 var(--bg); }
+#power, #sparks, .height-number, .speed, .level, .buy-button { font-variant-numeric: tabular-nums; }
+
+.shell {
+  position: relative;
+  max-width: 1536px;
+  padding: 0 44px;
+}
+
+button, a, input { -webkit-tap-highlight-color: transparent; }
+button { transition: color .15s, background .15s, transform .12s; }
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 4px;
+}
+
+/* A restrained masthead, closer to a book colophon than a dashboard. */
+.topbar {
+  height: 88px;
+  border-bottom: 1px solid var(--paper-line);
+  gap: 26px;
+}
+
+.brand { gap: 12px; }
+.brand-mark {
+  width: 39px;
+  height: 43px;
+  border: 1px solid #883d2f;
+  border-radius: 3px 1px 4px 1px;
+  background: var(--red);
+  color: var(--paper);
+  transform: rotate(-4deg);
+  box-shadow: inset 0 0 0 3px #f6f1e519;
+}
+.brand-mark svg { width: 27px; height: 27px; transform: none; }
+.brand strong {
+  font-size: 27px;
+  font-weight: 650;
+  letter-spacing: 3px;
+}
+.brand small { color: #7e705d; font-size: 10px; letter-spacing: 1px; }
+.top-tag { color: #756d5e; font-family: var(--serif); font-size: 14px; }
+.version { border: 0; padding-left: 15px; font-size: 11px; color: #8a806f; }
+.top-actions { gap: 8px; }
+.icon-button {
+  width: 44px;
+  height: 44px;
+  color: #59625c;
+  border-radius: 1px;
+}
+.icon-button:hover {
+  background: #d9cfbb66;
+  color: var(--red);
+  border-color: transparent;
+}
+.sound-off { background: #59625c; }
+
+.journey-heading { padding: var(--space-6) 0; }
+.journey-heading > div > .eyebrow, .growth-top > .eyebrow, .reflection .eyebrow { display: none; }
+.eyebrow { color: #8b6545; font-size: 12px; letter-spacing: 1.5px; }
+h1 { font-size: 28px; font-weight: 600; letter-spacing: 1px; margin-top: 8px; }
+.wallets { gap: 24px; }
+.wallet {
+  min-width: 205px;
+  background: transparent;
+  border: 0;
+  border-left: 0;
+  border-radius: 0;
+  padding: 4px 0 4px 20px;
+  gap: 10px;
+}
+.currency-icon { color: var(--red); width: 30px; }
+.currency-icon svg { width: 25px; height: 25px; }
+.wallet strong { font-family: Georgia, var(--serif); font-size: 29px; font-weight: 400; }
+.stat-label { color: #4c574f; font-size: 14px; }
+.hint { color: var(--paper-muted); font-size: 11px; }
+.wallet > small { color: #516b5c; font-size: 12px; }
+.sparks .currency-icon { color: #837045; }
+.sparks > small { color: #756e5d; }
+
+/* The game illustration is the main plate of the book. */
+.game-grid { grid-template-columns: minmax(0, 1fr) 350px; gap: 28px; align-items: start; }
+.game-grid.focused { max-width: 1010px; margin-top: var(--space-6); }
+.scene {
+  --scene-readout-height: 64px;
+  border: 1px solid #6e705e;
+  border-radius: 0;
+  background: #c6b795;
+  box-shadow: none;
+}
+.scene::after { display: none; }
+.scene-art { position: absolute; inset: 0 0 var(--scene-readout-height); overflow: hidden; }
+.intro-stage .scene { height: clamp(370px, calc(100svh - 345px), 580px); }
+
+.landscape { filter: saturate(.91) contrast(1.03); }
+.slope-ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .15;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  user-select: none;
+}
+.scene-vignette,
+.scene[data-theme=city] .scene-vignette,
+.scene[data-theme=library] .scene-vignette {
+  background: linear-gradient(180deg, #f1e7cf08 55%, #27363910);
+}
+/* §7.2: the caption lives on the page, so neither snow nor night skies need a blur patch. */
+.scene-caption { margin: 0 0 var(--space-4); }
+.scene-caption .scene-heading {
+  position: static;
+  max-width: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "name chapter" "description chapter";
+  column-gap: var(--space-6);
+  align-items: center;
+  isolation: auto;
+}
+.scene-heading::before { display: none; }
+.scene-caption .chapter {
+  grid-area: chapter;
+  justify-content: flex-end;
+  max-width: 230px;
+  color: var(--paper-muted);
+  font-size: var(--type-small);
+  line-height: 1.8;
+  letter-spacing: .4px;
+  text-align: right;
+}
+.chapter-line { display: none; }
+.scene-caption .scene-heading h2 {
+  grid-area: name;
+  color: var(--ink);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 2px;
+  margin: 0;
+  text-shadow: none;
+}
+.scene-caption .scene-heading p {
+  grid-area: description;
+  color: var(--paper-muted);
+  font-family: var(--serif);
+  font-size: var(--type-body);
+  letter-spacing: .3px;
+  line-height: 1.7;
+  max-width: 35em;
+  margin: var(--space-2) 0 0;
+}
+.scene-caption .scene-heading h2.long-name { font-size: 30px; letter-spacing: 1px; }
+
+.scene-status {
+  right: 16px;
+  top: 16px;
+  color: #334c42;
+  background: var(--paper);
+  border: 0;
+  border-radius: 2px;
+  box-shadow: none;
+  padding: 0 0 0 12px;
+  min-height: 44px;
+  gap: 8px;
+  font-size: 12px;
+}
+.live-dot { border-radius: 0; background: #5b7555; box-shadow: none; width: 5px; height: 5px; }
+.paused .live-dot { background: #a7844e; }
+.small-icon { color: #3d5549; width: 44px; height: 44px; }
+.slope-badge {
+  color: #4a5648;
+  background: var(--paper);
+  border: 0;
+  border-radius: 2px;
+  top: 16px;
+  left: 16px;
+  min-height: 44px;
+  font-size: 12px;
+}
+.summit-label {
+  color: #414e43;
+  font-family: var(--serif);
+  font-size: 12px;
+  letter-spacing: .5px;
+  background: #efe5cfcc;
+  border-bottom: 1px solid #6b7258;
+  padding: 4px 7px;
+  opacity: 1;
+}
+.height-pin span {
+  color: #263a3a;
+  background: #fbf4e3;
+  border: 1px solid #334744;
+  border-radius: 1px 2px 1px 1px;
+  box-shadow: none;
+  padding: 3px 8px;
+  font-family: Georgia, var(--serif);
+  font-size: 12px;
+}
+.height-pin i { background: #34463b; height: 13px; }
+.scene-quote { right: 27px; bottom: 135px; }
+.scene-quote > span { color: #a34d38; }
+.scene-quote p {
+  color: #ece3c9;
+  text-shadow: 0 1px 2px #1b303b;
+  letter-spacing: 1px;
+  font-size: 15px;
+}
+/* §7.2.2: a compact paper baseline keeps numeric readouts clear without bleaching the slope. */
+.scene-bottom {
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  height: calc(var(--scene-readout-height) - 4px);
+  padding: 8px 24px;
+  background: var(--paper);
+  color: var(--ink);
+  align-items: center;
+  border-top: 1px solid var(--paper-line);
+}
+.scene-bottom .eyebrow { display: none; }
+
+.height-number { gap: var(--space-2); margin-top: 0; }
+.height-number > strong {
+  font-family: Georgia, var(--serif);
+  font-size: 32px;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -1px;
+}
+.height-number > span { font-family: Georgia, var(--serif); color: var(--paper-muted); font-size: 14px; }
+.speed { color: #415c4b; margin-bottom: 0; }
+.speed strong { font-family: Georgia, var(--serif); font-size: 22px; font-weight: 400; }
+.speed span { font-size: 12px; }
+.climb-progress { height: 4px; background: #d3c9b4; }
+.climb-progress > div { background: var(--red); box-shadow: none; }
+.fall-mark { background: #5b6657; }
+.floating-gain {
+  color: #a93b25;
+  font-family: Georgia, var(--serif);
+  font-size: 24px;
+  font-weight: 700;
+  text-shadow: 1px 1px 0 #f4ecd7, -1px -1px 0 #f4ecd7;
+}
+
+/* Margin notes and a printed red action block under the illustration. */
+.push-bar {
+  background: #f6f1e5;
+  border: 1px solid #6e705e;
+  border-top: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 16px 24px;
+  gap: 18px;
+}
+.push-instruction strong { font-family: var(--serif); color: #3f4941; font-size: 16px; font-weight: 600; }
+.push-instruction small { color: #746e5e; font-size: 13px; line-height: 1.7; }
+.keycap { color: #817760; border-color: #bbb097; border-radius: 1px; font-size: 10px; }
+.push-button,
+.primary,
+.claim-button {
+  background: var(--red);
+  color: #fff7e5;
+  border: 1px solid #773323;
+  border-radius: 2px;
+  box-shadow: var(--shadow-control);
+  letter-spacing: .5px;
+  font-weight: 600;
+}
+.push-button { min-height: 52px; padding: 12px 22px; font-size: 18px; }
+.push-button svg { stroke-width: 1.9; }
+.push-button small { font-family: Georgia, var(--serif); color: #f6dfbd; font-size: 13px; opacity: 1; }
+.push-button:hover,
+.primary:hover,
+.claim-button:not(:disabled):hover { background: #923725; }
+.push-button:active:not(:disabled),
+.primary:active:not(:disabled),
+.claim-button:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+.push-button:disabled { filter: none; background: #d9cabc; color: #695346; opacity: 1; box-shadow: none; }
+.push-button, .push-button > span, .push-button > small { white-space: nowrap; }
+.push-button { flex-shrink: 0; }
+
+/* Entries on paper. Colour comes from the illustration, not every box. */
+.growth-column {
+  border: 0;
+  border-left: 0;
+  border-radius: 0;
+  background: transparent;
+  padding-left: 8px;
+  overflow: visible;
+}
+.growth-top { padding: 8px 16px 24px; }
+.growth-top .eyebrow { color: #9d5037; font-size: 12px; letter-spacing: 1px; }
+.growth-top h2 { font-size: 28px; font-weight: 600; margin-top: 0; letter-spacing: 1px; }
+.tabs { margin: 0 17px; gap: 6px; border-bottom: 1px solid #8c927c; }
+.tabs button {
+  color: #6a7466;
+  font-size: 15px;
+  border-bottom-width: 3px;
+  padding: 11px 0 10px;
+  letter-spacing: .5px;
+}
+.tabs button[aria-selected=true] { color: var(--red); border-bottom-color: var(--red); }
+.tabs button:hover { color: #9a3f2b; }
+.tabs i { background: transparent; color: #8d7b60; font-family: Georgia, serif; font-size: 12px; padding: 0; }
+.growth-panel { padding: 16px 17px 0; scrollbar-color: #a59b82 transparent; }
+.growth-panel::-webkit-scrollbar-thumb { background: #b2a58b; border-radius: 0; }
+.panel-intro,
+.growth-panel .panel-intro { color: #6b6e60; font-family: var(--serif); font-size: 15px; line-height: 1.9; }
+.upgrade-card,
+.god-card {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #b9af98;
+  border-radius: 0;
+  padding: 15px 1px 20px;
+  margin-bottom: 6px;
+}
+.upgrade-card:hover { border-color: #8a806a; }
+.card-top { gap: 11px; }
+.card-icon,
+.god-card .card-icon {
+  width: 37px;
+  height: 40px;
+  color: #7d6542;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+}
+.card-icon svg { width: 28px; height: 28px; stroke-width: 1.6; }
+.card-title h3,
+.upgrade-card .card-title h3,
+.god-card .card-title h3 { color: #2e403e; font-family: var(--serif); font-weight: 650; font-size: 19px; }
+.card-title p,
+.upgrade-card .card-title p { color: #7a7d6d; font-size: 12px; line-height: 1.7; }
+.level,
+.upgrade-card .level { color: #797460; font-size: 12px; }
+.level b { color: #5c604f; font-family: Georgia, serif; }
+.card-description,
+.upgrade-card .card-description,
+.god-card .card-description { color: #5e675b; font-size: 14px; line-height: 1.85; margin: 13px 0; }
+.upgrade-effect { color: #5d643d; font-size: 14px; }
+.next-effect { color: #77755f; font-size: 13px; }
+.effect { color: #78806c; font-size: 12px; }
+.effect b { color: #5c6a52; }
+.buy-button {
+  color: #9d3e2a;
+  background: #f5eee0;
+  border: 1px solid #ae7052;
+  border-radius: 2px;
+  box-shadow: none;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+.buy-button:not(:disabled):hover { color: #fff4df; background: #a84431; border-color: #843827; }
+.buy-button:disabled { color: #8c8b79; border-color: #c0b9a5; background: #e8e1d3; box-shadow: none; }
+.buy-button .buy-label { font-size: 12px; opacity: 1; }
+.growth-footer { color: #797b68; font-size: 12px; padding: 12px 18px 17px; line-height: 1.8; }
+.growth-footer svg { color: #9b6f44; }
+.reflection { border-color: #b9b19b; margin: 0 17px; padding: 21px 0; }
+.laurel { color: #9e936b; }
+.reflection p { color: #636f5d; font-size: 16px; }
+.run-stats { border-color: #b9b19b; padding: 18px 4px; gap: 5px; }
+.run-stats > div + div { border-color: #c1b8a2; }
+.run-stats span { color: #777b6c; font-size: 12px; }
+.run-stats strong { color: #3a5148; font-family: Georgia, var(--serif); font-size: 18px; }
+.batch-controls > span { color: #7e806d; }
+.batch-controls button,
+.inventory-filter button,
+.chapter-chip {
+  color: #5f6e5d;
+  background: transparent;
+  border: 1px solid #bcb398;
+  border-radius: 1px;
+  font-size: 13px;
+}
+.batch-controls button[aria-pressed=true],
+.inventory-filter button[aria-pressed=true],
+.chapter-chip.current { color: #963f2b; border-color: #a65b3c; background: #d7bb8b25; }
+.chapter-chip:hover { color: #973b25; border-color: #a65b3c; }
+
+.trail-dashboard,
+.journey-card {
+  border: 0;
+  border-top: 1px solid #78806c;
+  border-bottom: 1px solid #b7af98;
+  border-radius: 0;
+  background: transparent;
+  padding: 19px 6px 17px;
+  margin-top: 28px;
+}
+.terrain-copy h3 { color: #3f5146; font-family: var(--serif); font-size: 17px; }
+.terrain-copy p { color: #5e6b59; font-size: 13px; }
+.terrain-copy small { color: #858574; font-size: 12px; }
+.slope-diagram path { stroke: #9d6d3f; }
+#slope-area { fill: #bca16a26; stroke: none; }
+.trail-divider { background: #c2b89f; }
+.trail-action > svg { color: #9d6841; width: 25px; height: 25px; }
+.trail-action strong { color: #445344; font-family: var(--serif); font-size: 17px; }
+.trail-action small { color: #7a7d69; font-size: 12px; }
+.trail-action > b { color: #6e725a; background: #ded7c2; border-radius: 0; font-family: Georgia, serif; }
+.trail-action.has-reward > b { color: #fff2dc; background: #a84431; }
+.trail-action:hover strong { color: #a84431; }
+.journey-event { color: #7a6548; border-color: #c2b89f; font-family: var(--serif); font-size: 14px; }
+.text-button { color: #846649; font-size: 13px; }
+.text-button:hover { color: #a33b24; }
+.section-title h3 { color: #3e4d42; font-family: var(--serif); font-size: 19px; }
+.section-title svg { color: #9e7048; }
+.route-context { color: #737661; font-size: 13px; }
+.route::before { background: #a2aa8a; }
+.route-dot { background: #aeb49c; border-color: #efeadc; box-shadow: 0 0 0 4px #efeadc; }
+.route-stop.current .route-dot { background: #a84431; box-shadow: 0 0 0 4px #efe9d9, 0 0 0 5px #a8443155; }
+.route-stop.passed .route-dot { background: #7b8d6d; }
+.route-stop strong { color: #7a806d; font-size: 12px; }
+.route-stop.current strong { color: #a84431; }
+.route-stop small { color: #8b8e7a; font-size: 11px; }
+.journey-note { color: #7d806b; border-color: #c2b89f; font-size: 13px; }
+
+/* Gear and divine pages reuse paper, with readable rarity colour as a small mark. */
+.equipment-slots { gap: 9px; }
+.equipment-slot { background: #f5efdf; border-color: #b9b299; border-radius: 1px 3px 1px 2px; }
+.equipment-slot.occupied { border-color: #91866c; }
+.equipment-slot svg { color: #847052; }
+.equipment-slot span { color: #7d806c; font-size: 13px; }
+.equipment-slot strong { color: #445346; font-family: var(--serif); font-size: 15px; }
+.equipment-slot small { color: #6d7963; font-size: 12px; }
+.equipment-slot .unequip { color: #8d7254; font-size: 11px; }
+.equipment-slot .unequip:hover { color: #9f3d27; }
+.equipment-slot button:hover { background: #b7a88114; }
+.equipment-summary { color: #627154; font-size: 13px; }
+.inventory-toolbar { border-color: #bfb69e; }
+.inventory-toolbar > span { color: #727860; font-size: 13px; }
+.inventory-toolbar b { color: #596245; }
+.rarity-legend span { filter: brightness(.65) saturate(1.35); }
+.item-card {
+  border-color: #c0b79f;
+  border-left: 1px solid #c0b79f;
+  border-radius: 0;
+  background: #f5efdf88;
+  padding: 15px 12px;
+}
+.item-card .card-icon { background: transparent; border: 0; color: #7f7250; }
+.item-card .card-title h3 { color: #485a47; font-family: var(--serif); font-size: 17px; }
+.item-card .card-title p { color: #8a7f65; font-size: 12px; }
+.item-effect { color: #576a48; font-size: 14px; }
+.item-compare { color: #8a7662; font-size: 12px; }
+.item-compare.better { color: #567a4d; }
+.worn-tag { color: #607044; background: #dce1c9; border-radius: 0; font-size: 11px; }
+.secondary {
+  color: #596b4c;
+  background: #f4eddc;
+  border: 1px solid #929d78;
+  border-radius: 1px 2px 1px 2px;
+  font-size: 14px;
+}
+.secondary:hover { background: #e7dfc8; }
+.item-actions .secondary,
+.item-actions .text-button { font-size: 13px; }
+.empty-inventory, .empty-inventory svg { color: #8b9673; }
+.empty-inventory p { color: #7c8669; font-size: 14px; }
+.god-card .card-icon { color: #8b7053; }
+.god-status { color: #747f61; background: #e3e2d1; font-size: 11px; border-radius: 1px; }
+.god-status.ready { color: #fff3dd; background: #aa4732; }
+.god-status.active { color: #5c6c5b; background: #dde2d3; }
+.god-status.unlocked { color: #627044; background: #e0e4ca; }
+.region-label { color: #8c8167; font-size: 12px; }
+.quest-card { border-color: #b6ae8f; border-radius: 1px; background: #e6e0c83d; }
+.quest-card h4 { color: #845236; font-family: var(--serif); font-size: 17px; font-weight: 600; }
+.quest-card p { color: #677057; font-size: 14px; }
+.quest-progress-text { color: #798267; font-size: 12px; }
+.thin-track { background: #d5d7bf; border-radius: 0; height: 3px; }
+.thin-track i { background: #7a8a58; }
+.claim-button { font-size: 14px; }
+.claim-button:disabled { color: #7b816a; background: #dedfc9; border-color: #bec1a4; box-shadow: none; }
+.boon-level { color: #84866c; font-size: 12px; }
+.boon-level b { color: #536647; }
+.eternal-banner { background: #dedfc73b; border: 1px solid #b7b294; border-radius: 1px; color: #687454; }
+.eternal-banner p { font-size: 14px; }
+.eternal-banner strong { color: #a7462f; }
+
+/* Dialogs are loose sheets; notifications are inked margin notes. */
+#toast {
+  background: #fbf4e3;
+  color: #475644;
+  border: 1px solid #7f886e;
+  border-radius: 2px;
+  box-shadow: var(--shadow-dialog);
+  font-size: 14px;
+  padding: 12px 19px;
+}
+dialog {
+  color: var(--ink);
+  background-color: #f6f0e2;
+  border: 0;
+  border-radius: 3px;
+  box-shadow: var(--shadow-dialog);
+  padding: 36px;
+}
+dialog::backdrop { background: #27383a96; backdrop-filter: blur(2px); }
+dialog h2 { color: #403f31; font-size: 30px; font-weight: 600; }
+dialog h3 { color: #8a4c32; font-family: var(--serif); font-size: 18px; }
+dialog p, dialog li { color: #5f6b56; font-size: 15px; line-height: 1.95; }
+dialog a { color: #a3442d; }
+dialog .modal-subtitle { color: #86856e; font-size: 13px; }
+.setting-row { border-color: #b9b49b; }
+.setting-row small { color: #7a806b; font-size: 12px; }
+.setting-row input[type=checkbox] { accent-color: var(--red); }
+.danger { color: #a04530; border-color: #aa765e; border-radius: 1px; font-size: 14px; }
+.atlas-chapter { border-color: #bcb59b; border-radius: 1px; }
+.atlas-chapter summary { color: #81613b; font-family: var(--serif); font-size: 18px; }
+.atlas-chapter summary small { color: #7e866b; font-size: 13px; }
+.atlas-row { border-color: #c7c0a7; }
+.atlas-row > strong { color: #836c3c; }
+.atlas-row p, .scale-note { color: #7c826a; }
+.atlas-row.current .card-icon { color: var(--red); }
+.terrain-facts > div { background: #e9e1cbd9; border: 1px solid #d1c7a9; border-radius: 0; }
+.terrain-facts span { color: #7b8066; }
+.terrain-facts strong { color: #80643d; }
+.offline-finds span { background: #e9e2cfcf; color: #7b8067; border-radius: 0; }
+.offline-finds b { color: #88613c; }
+.welcome-gain { color: #9f4b30; font-family: Georgia, var(--serif); }
+.fall-overlay { background: #f0e6cfeF; backdrop-filter: blur(4px); }
+.fall-overlay h2 { color: #3c4b3e; font-size: 38px; font-weight: 600; letter-spacing: 3px; }
+.fall-overlay p { color: #79806a; }
+.footer { color: var(--paper-muted); font-family: var(--serif); font-size: 12px; padding: 25px 0; }
+.intro-stage .footer { max-width: 1010px; }
+
+@media (min-width: 1450px) {
+  .game-grid { grid-template-columns: minmax(0, 1fr) 370px; gap: 34px; }
+  .scene { height: 560px; }
+  .scene-caption .scene-heading h2 { font-size: 44px; }
+}
+
+@media (max-width: 1150px) and (min-width: 721px) {
+  .shell { padding: 0 26px; }
+  .game-grid { grid-template-columns: minmax(0, 1fr) 310px; gap: 22px; }
+  .wallet { min-width: 173px; padding-left: 16px; }
+  .wallets { gap: 16px; }
+  .growth-top { padding: 17px 12px; }
+  .growth-panel { padding: 14px 12px 0; }
+  .tabs { margin: 0 12px; }
+  .tabs button { font-size: 14px; }
+  .growth-top h2 { font-size: 23px; }
+  .card-title h3, .upgrade-card .card-title h3 { font-size: 18px; }
+  .scene-status { font-size: 11px; top: 15px; right: 15px; }
+  .scene-bottom { padding: 12px 20px; }
+  .speed strong { font-size: 18px; }
+  .height-number > strong { font-size: 30px; }
+  .height-number > span { font-size: 12px; }
+  .push-bar { padding: 16px; }
+  .push-instruction small { font-size: 12px; }
+  .push-button { min-width: 151px; padding: 11px 14px; }
+  .trail-action strong { font-size: 15px; }
+  .trail-action small { font-size: 12px; }
+  .inventory-toolbar .secondary { font-size: 12px; padding: 7px; }
+}
+
+@media (max-width: 720px) {
+  .shell { padding: 0 15px; }
+  .topbar { height: 76px; gap: 12px; }
+  .brand { gap: 10px; }
+  .brand-mark { width: 31px; height: 35px; }
+  .brand-mark svg { width: 23px; height: 23px; }
+  .brand strong { font-size: 22px; letter-spacing: 2px; }
+  .brand small { font-size: 9px; }
+  .top-actions { gap: 1px; }
+  .icon-button { width: 40px; height: 44px; padding: 10px; }
+  .journey-heading { padding: 16px 0; }
+  .journey-heading > div:first-child { display: none; }
+  h1 { font-size: 26px; }
+  .journey-heading .eyebrow { font-size: 12px; }
+  .wallets { gap: 14px; margin-top: 0; }
+  .wallet { min-width: 0; padding: 3px 0 3px 10px; gap: 7px; }
+  .wallet strong { font-size: 25px; }
+  .wallet > small { font-size: 11px; }
+  .stat-label { font-size: 13px; }
+  .currency-icon { width: 23px; }
+  .currency-icon svg { width: 22px; }
+  .game-grid { display: flex; gap: 25px; align-items: stretch; }
+  .game-grid.focused { display: block; margin-top: 15px; }
+  .scene { --scene-readout-height: 60px; height: 430px; box-shadow: none; }
+  .intro-stage .scene { height: clamp(290px, calc(100svh - 350px), 500px); }
+  .chapter { font-size: 11px; }
+  .scene-status { left: auto; right: 12px; top: 12px; font-size: 11px; padding: 0 0 0 10px; }
+  .slope-badge { left: 12px; top: 12px; font-size: 11px; padding: 6px 8px; }
+  .summit-label { font-size: 11px; }
+  .height-pin span { font-size: 11px; }
+  .scene-bottom { padding: 10px 16px; }
+  .scene-bottom .eyebrow { font-size: 11px; }
+  .height-number > strong { font-size: 30px; }
+  .height-number > span { font-size: 12px; }
+  .speed strong { font-size: 18px; }
+  .speed span { font-size: 11px; }
+  .push-bar { flex-direction: column; padding: 12px 14px 14px; gap: 10px; box-shadow: none; }
+  .push-button { width: 100%; min-height: 50px; padding: 11px 16px; font-size: 17px; }
+  .push-instruction { text-align: center; }
+  .push-instruction strong { display: none; }
+  .push-instruction small { margin: 0; }
+  .push-button small { font-size: 12px; }
+  .push-instruction strong { font-size: 14px; }
+  .push-instruction small { font-size: 12px; }
+  .intro-stage .push-bar { padding: 12px 14px 14px; gap: 10px; }
+  .intro-stage .push-instruction small { font-size: 14px; line-height: 1.6; }
+  .intro-stage .push-button { min-height: 50px; }
+  .growth-column { width: 100%; border: 0; border-top: 1px solid #626d59; padding: 0; }
+  .growth-top { padding: 24px 4px 16px; }
+  .growth-top h2 { font-size: 27px; }
+  .tabs { margin: 0 3px; }
+  .tabs button { font-size: 16px; }
+  .growth-panel { padding: 14px 3px 0; max-height: none; }
+  .upgrade-card, .god-card { padding: 17px 3px 20px; }
+  .card-title h3, .upgrade-card .card-title h3, .god-card .card-title h3 { font-size: 20px; }
+  .card-description, .upgrade-card .card-description, .god-card .card-description { font-size: 15px; }
+  .card-title p, .upgrade-card .card-title p { font-size: 13px; }
+  .growth-footer { font-size: 12px; padding: 12px 4px 16px; }
+  .trail-dashboard, .journey-card { padding: 18px 3px; margin-top: 25px; }
+  .trail-action strong { font-size: 16px; }
+  .terrain-copy h3 { font-size: 15px; }
+  .terrain-copy p { font-size: 12px; }
+  .terrain-copy small { font-size: 11px; }
+  .terrain-row > .text-button { font-size: 12px; }
+  .route-stop strong { font-size: 11px; }
+  .route-stop small { font-size: 11px; }
+  .chapter-chip { font-size: 12px; padding: 6px 8px; }
+  .route-context { font-size: 12px; }
+  .journey-note { font-size: 12px; }
+  .equipment-slot strong { font-size: 16px; }
+  .equipment-slot small { font-size: 13px; }
+  .item-card .card-title h3 { font-size: 18px; }
+  .item-card .card-title p, .item-actions .secondary, .item-actions .text-button { font-size: 13px; }
+  .quest-card p { font-size: 14px; }
+  .reflection { margin: 0 3px; }
+  .reflection p { font-size: 17px; }
+  .run-stats strong { font-size: 18px; }
+  .footer { padding: 23px 0; gap: 9px; font-size: 11px; }
+  dialog { padding: 31px 23px; }
+  dialog h2 { font-size: 28px; }
+  .fall-overlay h2 { font-size: 32px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button, .landscape, .height-pin { transition: none !important; }
+}
+
+/* §5.6: secondary information still has a readable ink density on paper. */
+.card-title p, .upgrade-card .card-title p, .item-card .card-title p,
+.level, .upgrade-card .level, .effect, .next-effect, .growth-footer,
+.batch-controls > span, .trail-action small, .terrain-copy small,
+.route-context, .route-stop strong, .route-stop small, .journey-note,
+.equipment-slot span, .equipment-slot .unequip, .inventory-toolbar > span,
+.item-compare, .region-label, .quest-progress-text, .boon-level,
+.setting-row small, dialog .modal-subtitle, .atlas-row p, .scale-note,
+.run-stats span, .fall-overlay p { color: var(--paper-muted); }
+.secondary, .claim-button, .danger, .text-button { min-height: 44px; }
+.batch-controls button, .inventory-filter button, .chapter-chip { min-height: 36px; }
+.equipment-slot .unequip { min-height: 32px; padding: 4px 6px; }
+.equipment-slot > button:first-child { padding-top: 24px; }
+.scene-quote { display: none; }
+
+@media (max-width: 1150px) and (min-width: 721px) {
+  .scene-caption .scene-heading { column-gap: 16px; }
+  .scene-caption .scene-heading h2 { font-size: 32px; }
+  .scene-caption .chapter { max-width: 135px; font-size: 11px; }
+  .scene-caption .scene-heading p { font-size: 13px; }
+  .slope-badge { left: 12px; top: 12px; }
+}
+@media (max-width: 720px) {
+  .scene-caption { margin-bottom: 12px; }
+  .scene-caption .scene-heading { column-gap: 12px; }
+  .scene-caption .scene-heading h2 { font-size: 30px; letter-spacing: 1px; }
+  .scene-caption .scene-heading h2.long-name { font-size: 24px; }
+  .scene-caption .chapter { max-width: 125px; font-size: 11px; line-height: 1.7; }
+  .scene-caption .scene-heading p { font-size: 13px; margin-top: 6px; line-height: 1.65; }
+  .intro-stage .push-instruction small { font-size: 13px; }
+  .batch-controls button, .inventory-filter button, .chapter-chip { min-height: 40px; }
+  .item-actions .secondary, .item-actions .text-button { min-height: 44px; }
+}

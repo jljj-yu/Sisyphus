@@ -1,0 +1,23 @@
+/* The camera always occupies the viewport. All overlays float above it. */
+.world-ui .scene{bottom:0}
+.world-ui .landscape{object-position:50% 45%}
+.world-ui #scene:is([data-theme="hill"],[data-theme="taishan"]) .landscape{object-position:50% 50%}
+.world-ui #scene[data-theme="snow"] .landscape,.world-ui #scene[data-theme="everest"] .landscape{object-position:55% 38%}
+@media(min-width:1101px){
+  .world-ui[data-open-panel=gear] .world-tools button{width:56px;min-width:0;overflow:hidden;padding-inline:4px;justify-content:start}
+  .world-ui[data-open-panel=gear] .world-tools button span{display:none}
+  .world-ui #equipment-orbit .orbit-gloves{
+    --slot-x:-46px;--slot-y:calc(-64px - 72px * var(--rig-size,1));
+  }
+  .world-ui #equipment-orbit .orbit-armor{--slot-x:-181px;--slot-y:-89px}
+  .world-ui #equipment-orbit .orbit-garment{--slot-x:-181px;--slot-y:-16px}
+  .world-ui #equipment-orbit .orbit-boots{--slot-x:8px;--slot-y:calc(43px * var(--rig-size,1))}
+  .world-ui #equipment-orbit .orbit-slot{
+    left:clamp(111px,calc(var(--actor-x,40vw) + var(--slot-x)),100vw - 110px);
+    top:clamp(66px,calc(var(--actor-y,56vh) + var(--slot-y)),100vh - 82px);
+    transform:none;
+  }
+}
+@media(max-aspect-ratio:4/5){
+  .world-ui .landscape{object-position:57% 47%}
+}

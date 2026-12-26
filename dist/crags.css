@@ -1,0 +1,160 @@
+/* An ink name stamp above the creature opens its field guide. Keep all
+   moving parts local to the scene so a panel can cover them normally. */
+.crag-scene,.crag-scene *{box-sizing:border-box}
+.crag-scene[hidden],.pet-shell .pet-hunt-settings[hidden]{display:none!important}
+.world-ui:has(#modal[open]) > .crag-scene{visibility:hidden}
+.crag-scene{
+  position:fixed;z-index:12;isolation:isolate;width:var(--size);height:var(--size);transform:translate(-50%,-50%);
+  pointer-events:none;user-select:none;-webkit-user-select:none;--gold:var(--lantern,#ffdc93);
+  --ink:var(--scene-chrome,#343e36);--light:var(--scene-chrome-ink,#fff2d7);
+}
+.crag-scene button{pointer-events:auto;display:block;position:absolute;border:0;cursor:pointer;touch-action:manipulation;
+  padding:0;letter-spacing:0;min-height:0;box-shadow:none;margin:0;line-height:1.25;appearance:none;background:none;color:inherit}
+.crag-scene button:focus-visible{outline:2px solid #fff2b4;outline-offset:3px}
+.crag-scene .crag-foe{inset:0;width:100%;height:100%;border-radius:50%}
+.crag-scene .crag-foe *{pointer-events:none}
+.crag-scene .crag-shelf{display:none;position:absolute;left:0;top:86%;width:100%;height:30%;filter:drop-shadow(1px 2px 2px #231f1966)}
+.crag-scene.crag-ground:not(.crag-resting) .crag-shelf{display:block}
+.crag-mini.crag-ground:not(.crag-far) .crag-shelf{display:none}
+.crag-foe:before{content:'';position:absolute;inset:auto 9% -9%;height:16%;background:radial-gradient(ellipse,#24182091,transparent 70%);transform:rotate(-9deg)}
+.crag-drawing{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 0 #ffebbe80) drop-shadow(0 3px 5px #1c13214d);animation:crag-appear .32s ease-out}
+.crag-drawing .crag-art{overflow:visible;animation:crag-drift 2.8s ease-in-out infinite}
+.crag-far .crag-art{scale:-1 1}
+.crag-scene .crag-foe:hover .crag-art{filter:brightness(1.1)}
+.crag-ring{position:absolute;inset:-5%;border-radius:50%;border:2px solid transparent}
+.crag-weak .crag-ring{
+  background:radial-gradient(ellipse at center,#ffffd000 38%,#ffd45675 69%,transparent 73%);
+  border-color:#ffedab #ffe59a #fbb847 #ffdd80;box-shadow:0 0 2px 1px #93540f,0 0 14px #ffd071,inset 0 0 11px #ffd071;
+  animation:crag-charge .65s ease-out both;
+}
+.crag-weak .crag-ring:after,.crag-weak .crag-ring:before{content:'';position:absolute;left:-8%;top:36%;width:16%;height:24%;clip-path:polygon(50% 0,63% 38%,100% 50%,63% 62%,50% 100%,37% 62%,0 50%,37% 38%);background:#fff9ce}
+.crag-weak .crag-ring:after{left:auto;right:-8%;top:54%}
+.crag-scene #crag-launch{
+  position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);
+  border-radius:20px 16px 13px 11px/12px 13px 11px 14px;background:var(--ink);color:var(--light);
+  padding:5px 10px 7px;box-shadow:0 2px 7px #1c252547;min-width:76px;white-space:nowrap;
+}
+.crag-caption{display:flex;align-items:center;justify-content:center;gap:6px;font:15px/1.18 var(--art-font,serif);color:var(--light)}
+.crag-caption svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;color:var(--gold)}
+.crag-scene #crag-launch:hover,.crag-scene.crag-elite #crag-launch{box-shadow:0 0 0 1px var(--gold),0 2px 7px #1c252577}
+.crag-scene.crag-elite .crag-caption{color:var(--gold)}
+.crag-health{display:block;height:4px;background:#14181788;overflow:hidden;border-radius:4px;margin-top:3px}
+.crag-health i{height:100%;display:block;background:linear-gradient(90deg,#e58359,#ffda83);border-radius:inherit;transition:width .2s .1s ease-out}
+.crag-number,.crag-tipline{
+  position:absolute;white-space:nowrap;line-height:1.4;color:#fff7d5;font-size:13px;
+  text-shadow:0 1px 2px #1b191a,0 0 5px #271f16,0 1px 8px #30251a;
+}
+.crag-tipline{left:50%;transform:translateX(-50%);top:119%;font-weight:600}
+.crag-number{left:90%;top:14%;opacity:0;font-weight:700;font-size:18px}
+.crag-far .crag-number{left:auto;right:90%}
+.crag-weak .crag-tipline{color:#ffea99}
+.crag-shot,.crag-burst{position:absolute;left:50%;top:50%;display:block;pointer-events:none;z-index:3}
+.crag-shot{width:26%;height:26%;margin:-13% 0 0 -13%;filter:drop-shadow(0 0 5px #ffcb46)}
+.crag-shot svg{width:100%;height:100%}
+.crag-shot.crag-aid{width:61%;height:61%;margin:-30.5% 0 0 -30.5%;filter:drop-shadow(0 0 2px #ffedbf) drop-shadow(0 1px 4px #ffc75b)}
+.crag-burst{width:115%;height:115%;margin:-57.5% 0 0 -57.5%;background:repeating-conic-gradient(from 13deg,#ffea88 0deg 5deg,transparent 7deg 32deg);border-radius:50%;mask-image:radial-gradient(transparent 27%,black 45%,transparent 68%);-webkit-mask-image:radial-gradient(transparent 27%,black 45%,transparent 68%)}
+.crag-resting .crag-health,.crag-resting .crag-caption svg,.crag-resting .crag-foe:before{display:none}
+.crag-scene.crag-resting #crag-launch{bottom:45%;animation:crag-reward .5s ease-out both;padding:6px 12px}
+.crag-resting .crag-caption{font:600 13px/1.35 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;color:var(--gold)}
+.crag-scene.crag-resting .crag-tipline{top:62%}
+.crag-resting .crag-drawing{opacity:0}
+.crag-resting .crag-foe,.crag-scene .crag-foe[aria-disabled=true]{cursor:default}
+.crag-still .crag-drawing,.crag-still .crag-drawing .crag-art,.crag-still .crag-ring,.crag-still #crag-launch{animation:none!important}
+.crag-still .crag-health i{transition:none}
+@keyframes crag-charge{0%{transform:scale(1.16);opacity:.7}80%,100%{transform:scale(1)}}
+@keyframes crag-drift{0%,100%{transform:translateY(1%)}50%{transform:translateY(-3%)}}
+@keyframes crag-appear{from{transform:translateY(-15%) scale(.7);opacity:0}to{transform:none;opacity:1}}
+@keyframes crag-reward{0%,42%{opacity:0;transform:translate(-50%,6px)}100%{opacity:1;transform:translate(-50%,0)}}
+.pet-shell .crag-scene{position:absolute;z-index:auto}
+.pet-shell .crag-mini .crag-foe{min-width:40px;min-height:40px}
+.pet-shell .crag-scene:not(.crag-resting) #crag-launch{
+  bottom:calc(100% + 4px);background:var(--ink);border-radius:6px;min-width:0;width:87%;padding:2px;opacity:1;
+}
+.pet-shell .crag-scene #crag-launch{pointer-events:none}
+.pet-shell .crag-scene .crag-health{margin:0;height:3px}
+.pet-shell .crag-scene:not(.crag-resting) .crag-caption,.pet-shell .crag-tipline{display:none}
+.pet-shell .crag-number{left:auto;right:80%;font-size:12px;top:0}
+.pet-shell .crag-far .crag-number{left:80%;right:auto}
+.pet-shell .crag-resting #crag-launch{width:max-content;max-width:100px;white-space:normal;opacity:1;padding:4px 8px}
+.pet-shell .crag-resting .crag-caption{font-size:11px}
+.pet-shell .pet-hunt-settings{display:contents}
+.pet-shell .pet-journal{display:block;align-self:center;justify-self:end;padding:4px 0;color:var(--scene-accent);font-weight:600}
+.pet-shell .pet-settings:has(.pet-hunt-settings:not([hidden])){row-gap:1px;padding-block:6px}
+.pet-shell .pet-settings:has(.pet-hunt-settings:not([hidden])) .pet-setting{min-height:26px}
+.pet-shell .pet-settings:has(.pet-hunt-settings:not([hidden])) #pet-play-note{margin-bottom:0;padding-bottom:3px}
+.pet-shell .pet-settings:has(.pet-hunt-settings:not([hidden])) .pet-platform{display:none}
+@media(max-width:380px),(max-height:315px){
+  .pet-shell .pet-settings:has(.pet-hunt-settings:not([hidden])) .pet-setting{min-height:24px}
+  .pet-shell .pet-settings:has(.pet-hunt-settings:not([hidden])) .pet-training-note{display:none}
+}
+@media(max-width:600px),(max-height:560px){
+  .crag-caption{font-size:14px}
+  .crag-scene #crag-launch{padding:5px 8px 6px;bottom:calc(100% + 5px);min-width:68px}
+  .crag-number{left:auto;right:88%;font-size:16px}
+  .crag-far .crag-number{left:88%;right:auto}
+  .crag-tipline{font-size:12px}
+}
+@media(max-width:600px) and (max-height:720px) {
+  .crag-scene:not(.crag-resting,.crag-mini) #crag-launch{display:flex;align-items:center;gap:4px;min-width:0;padding:3px 7px;bottom:calc(100% + 3px)}
+  .crag-scene:not(.crag-resting) .crag-caption span{display:none}
+  .crag-scene:not(.crag-mini) .crag-health{margin:0;width:42px}
+  .crag-scene:not(.crag-mini) #crag-launch:after{content:"";position:absolute;inset:-10px -6px -3px}
+  .crag-tipline{font-size:11px}
+}
+
+/* A field guide laid out on the current mountain's paper, with a single
+   seal indicating the chosen companion. Preserve the modal's close area. */
+.world-ui #modal:has(#crag-journal){width:min(720px,94vw);max-width:none;padding:0;overflow:hidden}
+.world-ui #modal:has(#crag-journal) #modal-content{max-height:85vh;max-height:85dvh;overflow-y:auto;overscroll-behavior:contain;padding:30px 34px}
+.world-ui #modal:has(#crag-journal) #close-modal{top:14px;right:16px}
+#crag-journal{font-variant-numeric:tabular-nums;color:var(--scene-ink)}
+#crag-journal header{display:flex;align-items:center;gap:20px;flex-direction:row-reverse;justify-content:flex-end}
+#crag-journal header .eyebrow{font:500 12px/1.2 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;color:var(--scene-accent);padding-top:4px;letter-spacing:.1em;margin:0}
+.world-ui #modal #crag-journal h2{margin:0;font:400 38px/1.22 var(--art-font,serif)}
+#crag-journal .crag-tally{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px;font-size:14px;color:var(--scene-muted);padding:10px 0 12px}
+.crag-tally b{font-size:18px;font-weight:600;color:var(--scene-ink);margin-left:4px}
+.world-ui #modal #crag-journal .crag-enable{display:flex;align-items:center;padding:10px 0;margin:0;border-top:1px solid var(--soft-rule,var(--scene-edge));border-bottom:0;justify-content:space-between;cursor:pointer}
+.crag-enable span{display:flex;align-items:baseline;gap:12px;font-size:16px;font-weight:600}
+#crag-journal #crag-toggle{flex:none;display:block;position:relative;width:40px;height:24px;border-radius:20px;-webkit-appearance:none;appearance:none;cursor:pointer;margin:0;border:0;padding:0;background:var(--scene-muted);box-shadow:none}
+#crag-journal #crag-toggle:checked{background:var(--scene-accent)}
+#crag-journal #crag-toggle::after{position:absolute;content:'';inset:3px auto auto 3px;border-radius:50%;width:18px;height:18px;background:var(--scene-raised)}
+#crag-journal #crag-toggle:checked::after{left:19px;background:var(--scene-on-accent)}
+.world-ui #modal #crag-journal .crag-enable small{font-size:13px;margin:0;font-weight:400}
+.world-ui #modal #crag-journal p{margin:0 0 14px;font-size:14px;line-height:1.7;text-wrap:pretty}
+.world-ui #modal #crag-journal h3{font:400 25px/1.3 var(--art-font,serif);margin:20px 0 5px}
+.crag-pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px;margin:0 -6px}
+#crag-journal .crag-page{
+  position:relative;isolation:isolate;display:grid;grid-template-columns:72px 1fr;gap:0 12px;align-items:center;
+  text-align:left;min-height:110px;padding:12px 9px;margin:0;color:var(--scene-ink);letter-spacing:normal;
+  border:0;border-radius:24px;background:none;box-shadow:none;
+}
+#crag-journal .crag-page[disabled]{opacity:1;cursor:default;filter:none}
+#crag-journal .crag-page::before{
+  content:'';position:absolute;z-index:-1;inset:2px -1px;background:var(--scene-raised);opacity:.45;
+  border-radius:15% 8% 18% 9% / 38% 16% 40% 18%;transform:rotate(-.5deg);
+}
+#crag-journal .crag-page:not(:disabled):hover::before{opacity:.95}
+#crag-journal .crag-page[aria-pressed=true]::before{box-shadow:inset 0 0 0 1.5px var(--scene-accent);opacity:1}
+.crag-portrait{display:flex;align-items:center;justify-content:center;min-width:0;width:100%;aspect-ratio:1;filter:drop-shadow(0 2px 1px #291e172e)}
+.crag-portrait svg{width:100%;height:100%}
+.crag-entry strong{font:400 22px/1.4 var(--art-font,serif)}
+.crag-entry small{display:inline-block;font-size:12px;margin-left:8px;color:var(--scene-accent)}
+.crag-trait{display:block;color:var(--scene-muted);font-size:13px;line-height:1.5;margin-top:3px}
+.crag-rank{font-size:12px;line-height:1.5;grid-column:1;grid-row:2;justify-self:center;color:var(--scene-accent);font-weight:600}
+.crag-page .crag-entry{grid-column:2;grid-row:1/span 2}
+.crag-page:not(:disabled) .crag-rank{background:var(--scene-accent);color:var(--scene-on-accent);border-radius:11px;padding:2px 10px}
+.crag-page[aria-pressed=true] .crag-rank{background:none;color:var(--scene-accent)}
+@media(max-width:700px){
+  .world-ui #modal:has(#crag-journal) #modal-content{padding:18px 22px}
+  .world-ui #modal #crag-journal h2{font-size:32px}
+  .world-ui #modal #crag-journal p{font-size:13px;margin-bottom:10px}
+  .crag-enable span{flex-direction:column;gap:3px}
+  .crag-pages{grid-template-columns:1fr;gap:3px}
+  #crag-journal .crag-page{min-height:80px;grid-template-columns:50px 1fr;padding:6px 10px}
+  .world-ui #modal #crag-journal h3{margin-top:12px}
+  .world-ui #modal #crag-journal p{line-height:1.48}
+  .crag-entry strong{font-size:20px}
+  .crag-rank{font-size:11px}
+  .crag-page:not(:disabled) .crag-rank{padding:1px 6px}
+  #crag-journal .crag-tally{gap:6px 15px;font-size:13px}
+}

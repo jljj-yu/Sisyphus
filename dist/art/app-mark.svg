@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">永恒之坡</title>
+  <desc id="desc">推石者沿铜金山坡向上，圆石上的回旋刻线象征永恒的重新开始。</desc>
+  <defs><linearGradient id="seal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2b4840"/><stop offset="1" stop-color="#152b28"/></linearGradient></defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#seal)"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.25" fill="none" stroke="#aa8e58" stroke-width="1.5"/>
+  <path d="M10 16V11h5M49 11h5v5M54 49v5h-5M15 54h-5v-5" fill="none" stroke="#aa8e58" stroke-width="1.2" opacity=".65"/>
+  <path d="M10 50.5 55 34.5v5L10 55.5Z" fill="#ab8650"/>
+  <path d="M10 50.5 55 34.5" fill="none" stroke="#f0ddb1" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="41" cy="26.5" r="12.5" fill="#e4c98a"/>
+  <path d="M47 19.5C41 15.8 32.6 21.1 34.1 28C35.5 34.3 44.9 35.3 48 29.6C50 25.9 46.6 22.3 43.5 24" fill="none" stroke="#7c6339" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="m37 15.5 3.3 4.2M51 30.5l-4.1-1.1M35 35l3-3.8" fill="none" stroke="#c2a568" stroke-width="1"/>
+  <circle cx="22.2" cy="29" r="2.8" fill="#f0ddb1"/>
+  <g fill="none" stroke="#f0ddb1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M23 31.4 23.5 34m0 0-3.7 7 6.8 3.1-1.7 3.3M20 41l-7.1 8.1M23.4 34l5.1 1.5 2.9-4.1M25.4 34l3-5 1.3-.8" stroke-width="3"/>
+  </g>
+  <path d="m21.6 36.6-3.8 5.6 5.2 1.5 2.2-6.3Z" fill="#b8794a"/>
+</svg>

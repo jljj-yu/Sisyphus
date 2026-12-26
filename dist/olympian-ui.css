@@ -1,0 +1,418 @@
+/* Painted field notes: plaster, oxidised bronze and small temple reliefs.
+   Loaded after art-direction.css. The climbing scene keeps its own art direction. */
+.growth-column {
+  --folio-ink: #304648;
+  --folio-muted: #59604f;
+  --folio-paper: #f4eddd;
+  --folio-border: #9d8b6c;
+  --folio-accent: #496364;
+  --tile-accent: #6e7657;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid #7d8170;
+  border-radius: 0;
+  background: #e4ddcb;
+  box-shadow: 2px 3px 0 #b7ad982e;
+  overflow: visible;
+}
+.growth-column::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid #b5a889;
+  pointer-events: none;
+  z-index: 2;
+}
+.growth-column[data-panel="gods"] { --folio-accent: #8c6442; }
+.growth-column[data-panel="eternal"] { --folio-accent: #655e70; }
+.growth-column[data-panel="gear"] { --folio-accent: #65714e; }
+
+/* The header borrows actual paint from the landscape, beneath opaque paper. */
+.growth-column .growth-top {
+  position: relative;
+  isolation: isolate;
+  padding: 25px 19px 29px;
+  background: #eee5d1;
+  overflow: hidden;
+}
+.growth-column .growth-top::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, #f0e7d4ed, #eee5d1b8), url('art/oil-taishan-v1.png') 50% 28% / cover;
+  opacity: .74;
+  pointer-events: none;
+}
+.growth-column .growth-top::after {
+  content: '';
+  position: absolute;
+  height: 8px;
+  bottom: 8px;
+  left: 19px;
+  right: 19px;
+  opacity: .55;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='8' viewBox='0 0 28 8'%3E%3Cpath d='M0 7H20V1H8V4H15M20 1H28' fill='none' stroke='%23806b48' stroke-width='1'/%3E%3C/svg%3E") left center / 28px 8px repeat-x;
+  pointer-events: none;
+}
+.growth-column .growth-top h2 {
+  margin: 0;
+  color: var(--folio-ink);
+  font-family: var(--art-font, var(--serif));
+  font-weight: 400;
+  font-size: 36px;
+  line-height: 1.25;
+  letter-spacing: 2px;
+}
+.growth-column .tabs {
+  margin: 0;
+  padding: 5px;
+  gap: 2px;
+  border-top: 1px solid #b4a789;
+  border-bottom: 1px solid #b4a789;
+  background: #ddd5c0;
+}
+.growth-column .tabs button {
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 9px 3px;
+  border: 1px solid transparent;
+  color: #5d6254;
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+.growth-column .tabs button:hover { color: #7f3828; background: #f3ecda; }
+.growth-column .tabs button[aria-selected="true"] {
+  border-color: #344e50;
+  background: var(--folio-accent);
+  color: #fff6df;
+  box-shadow: inset 0 0 0 2px #f4e7c729;
+}
+.growth-column .tabs i { margin-left: 2px; color: inherit; font-size: 11px; opacity: .8; }
+.growth-column .growth-panel {
+  min-width: 0;
+  min-height: 0;
+  padding: 18px 10px 0;
+  scrollbar-width: thin;
+  scrollbar-color: #9e9075 #e4ddcb;
+}
+.growth-column .panel-intro {
+  margin: 0 5px 17px;
+  color: var(--folio-muted);
+  font-family: var(--serif);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* Complete frames distinguish every ability. Corner engraving stays outside text. */
+.growth-column .upgrade-card,
+.growth-column .item-card {
+  position: relative;
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 18px 16px 17px;
+  border: 1px solid var(--folio-border);
+  border-radius: 0;
+  background: var(--folio-paper);
+  box-shadow: none;
+}
+.growth-column .upgrade-card::before,
+.growth-column .item-card::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid #c9bfa8;
+  pointer-events: none;
+}
+.growth-column .upgrade-card::after,
+.growth-column .item-card::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Cpath d='M1 16V1H16M5 12V5H12V9H9' fill='none' stroke='%23847354' stroke-width='1.3'/%3E%3C/svg%3E") top left / 17px 17px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Cpath d='M16 16V1H1M12 12V5H5V9H8' fill='none' stroke='%23847354' stroke-width='1.3'/%3E%3C/svg%3E") top right / 17px 17px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Cpath d='M1 1V16H16M5 5V12H12V8H9' fill='none' stroke='%23847354' stroke-width='1.3'/%3E%3C/svg%3E") bottom left / 17px 17px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Cpath d='M16 1V16H1M12 5V12H5V8H8' fill='none' stroke='%23847354' stroke-width='1.3'/%3E%3C/svg%3E") bottom right / 17px 17px no-repeat;
+}
+.growth-column .upgrade-card:hover,
+.growth-column .item-card:hover { border-color: #7c785f; }
+.growth-column .training-card[data-upgrade="arms"] { --tile-accent: #9a5a42; }
+.growth-column .training-card[data-upgrade="stone"] { --tile-accent: #567078; }
+.growth-column .training-card[data-upgrade="breath"] { --tile-accent: #54736b; }
+.growth-column .training-card[data-upgrade="core"] { --tile-accent: #886c3f; }
+.growth-column .training-card[data-upgrade="will"] { --tile-accent: #74657b; }
+.growth-column .eternal-card { --tile-accent: #71647b; }
+.growth-column .card-top {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+.growth-column .card-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 46px;
+  color: var(--tile-accent);
+  border: 1px solid #b2a184;
+  border-radius: 1px;
+  background: #e9e1ce;
+  box-shadow: inset 0 0 0 3px #f5eedc;
+}
+.growth-column .card-icon svg { width: 27px; height: 27px; stroke-width: 1.5; }
+.growth-column .card-title { min-width: 0; }
+.growth-column .card-title h3 {
+  margin: 0;
+  color: var(--folio-ink);
+  font-family: var(--art-font, var(--serif));
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: .4px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.growth-column .card-title p {
+  margin: 5px 0 0;
+  color: var(--folio-muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+.growth-column .level {
+  margin-top: 0;
+  padding-top: 3px;
+  align-self: start;
+  color: #686957;
+  font-size: 11px;
+}
+.growth-column .level b { color: #425651; font-family: Georgia, serif; font-size: 16px; }
+.growth-column .card-description {
+  margin: 15px 0 12px;
+  color: #535f52;
+  font-size: 14px;
+  line-height: 1.85;
+}
+.growth-column .upgrade-effect { color: #435c4d; font-size: 15px; line-height: 1.6; font-weight: 500; }
+.growth-column .next-effect { margin: 8px 0 13px; color: #6b6b59; font-size: 12px; line-height: 1.75; }
+.growth-column .card-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 15px;
+  padding-top: 12px;
+  border-top: 1px solid #c9bfa8;
+}
+.growth-column .effect { flex: 1; min-width: 60px; color: #666c58; font-size: 12px; line-height: 1.65; }
+.growth-column .effect b { color: #415847; }
+.growth-column .buy-button {
+  flex-shrink: 0;
+  min-width: 100px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #985b41;
+  border-radius: 0;
+  color: #843e2b;
+  background: #eee0c4;
+  box-shadow: inset 0 0 0 2px #f7eedc;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.growth-column .buy-button .buy-label { color: inherit; font-size: 12px; opacity: 1; }
+.growth-column .buy-button:not(:disabled):hover { color: #fff5de; border-color: #823d2c; background: #a14c36; box-shadow: inset 0 0 0 2px #f5dcaa36; }
+.growth-column .buy-button:disabled {
+  color: #757766;
+  border-color: #bdb59f;
+  background: #e7e1d2;
+  box-shadow: inset 0 0 0 2px #f5efdf66;
+}
+.growth-column button:focus-visible { outline: 2px solid #9f432d; outline-offset: 3px; }
+.growth-column .batch-controls { flex-wrap: wrap; gap: 6px; margin: 0 4px 17px; padding: 0; }
+.growth-column .batch-controls > span { flex-basis: 100%; margin-bottom: 2px; color: #59604f; font-size: 12px; }
+.growth-column .batch-controls button,
+.growth-column .inventory-filter button {
+  flex: 1;
+  min-height: 36px;
+  padding: 6px 7px;
+  border: 1px solid #afa184;
+  border-radius: 0;
+  color: #5d6652;
+  background: #eee7d7;
+  font-size: 12px;
+}
+.growth-column .batch-controls button[aria-pressed="true"],
+.growth-column .inventory-filter button[aria-pressed="true"] { color: #f9f1dc; border-color: #56684e; background: #647153; }
+
+/* Original atlas portraits: the niche is quiet so the pixel silhouette reads. */
+.growth-column .god-card { --tile-accent: #927443; }
+.growth-column .god-card.has-portrait .card-top {
+  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  row-gap: 7px;
+  min-height: 96px;
+}
+.growth-column .god-portrait {
+  display: block;
+  grid-column: 1;
+  grid-row: 1 / 3;
+  width: 96px;
+  height: 96px;
+  align-self: center;
+  border: 1px solid #ad9670;
+  border-radius: 46px 46px 1px 1px;
+  background-color: #e2d5b8;
+  background-image: url('art/olympian-pixels.png');
+  background-size: 200% 200%;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 0 3px #f3e8d1, 0 3px 0 #b5a17d;
+  image-rendering: pixelated;
+}
+.growth-column .god-portrait--zeus { background-position: 0 0; }
+.growth-column .god-portrait--hermes { background-position: 100% 0; }
+.growth-column .god-portrait--demeter { background-position: 0 100%; }
+.growth-column .god-portrait--athena { background-position: 100% 100%; }
+.growth-column .has-portrait .card-title { grid-column: 2; grid-row: 1; align-self: end; }
+.growth-column .has-portrait .god-status { grid-column: 2; grid-row: 2; justify-self: start; align-self: start; margin-bottom: 7px; }
+.growth-column .god-status {
+  padding: 4px 6px;
+  color: #636951;
+  background: #e2dfc9;
+  border: 1px solid #b7b297;
+  border-radius: 0;
+  font-size: 11px;
+  line-height: 1.3;
+}
+.growth-column .god-status.active { color: #425f60; background: #dce3da; border-color: #9fae9b; }
+.growth-column .god-status.ready { color: #fff6de; background: #a14c36; border-color: #853d2a; }
+.growth-column .god-status.unlocked { color: #4e6146; background: #dee3cd; border-color: #a5ae8b; }
+.growth-column .region-label { margin: 7px 0 0; color: #716b56; font-size: 12px; line-height: 1.7; }
+.growth-column .quest-card {
+  margin-top: 16px;
+  padding: 14px 12px 12px;
+  color: #56634e;
+  border: 1px solid #bbb294;
+  border-radius: 0;
+  background: #e9e5d2;
+}
+.growth-column .quest-card h4 { margin: 0 0 8px; color: #805338; font-family: var(--art-font, var(--serif)); font-size: 23px; font-weight: 400; }
+.growth-column .quest-card p { color: #56634e; font-size: 13px; line-height: 1.85; }
+.growth-column .thin-track { height: 5px; margin: 12px 0 9px; border-radius: 0; background: #d0cfb9; }
+.growth-column .thin-track i { background: #71805b; }
+.growth-column .quest-progress-text { color: #606a52; font-size: 12px; line-height: 1.7; }
+.growth-column .claim-button {
+  min-height: 44px;
+  margin-top: 12px;
+  border: 1px solid #833c29;
+  border-radius: 0;
+  background: #a14c36;
+  color: #fff4df;
+  box-shadow: inset 0 0 0 2px #efcf9547;
+  font-size: 13px;
+}
+.growth-column .claim-button:disabled { border-color: #b9b49a; color: #73765e; background: #dbddc7; box-shadow: none; }
+.growth-column .claim-button:not(:disabled):hover { background: #853e2c; }
+.growth-column .boon-level { margin-top: 11px; color: #626951; font-size: 12px; }
+.growth-column .boon-level b { color: #415a4d; }
+.growth-column .locked-god-note { color: #626951; border-color: #c6bda5; }
+
+/* Equipment occupies the same painted cabinet, with restrained rarity colour. */
+.growth-column .equipment-slots { gap: 10px; }
+.growth-column .equipment-slot {
+  border: 1px solid #a59676;
+  border-radius: 0;
+  background: #eee7d5;
+  box-shadow: inset 0 0 0 3px #f8f1e0, inset 0 0 0 4px #c8bba1;
+}
+.growth-column .equipment-slot.occupied { border-color: #8b8b69; background: #f3eedc; }
+.growth-column .equipment-slot > button:first-child { min-height: 160px; padding: 28px 9px 16px; }
+.growth-column .equipment-slot svg { color: #81724e; width: 28px; height: 28px; }
+.growth-column .equipment-slot span { color: #646852; font-size: 12px; }
+.growth-column .equipment-slot strong { margin: 6px 0; color: #415543; font-family: var(--serif); font-size: 15px; font-weight: 600; line-height: 1.65; }
+.growth-column .equipment-slot small { color: #626b52; font-size: 11px; }
+.growth-column .equipment-slot .unequip { top: 5px; right: 6px; min-height: 30px; color: #7d6343; font-size: 11px; }
+.growth-column .equipment-summary { gap: 9px; margin: 12px 0 0; padding: 14px 5px; color: #526247; font-size: 12px; }
+.growth-column .inventory-toolbar { flex-wrap: wrap; padding: 15px 0; gap: 8px; border-color: #b6a88a; }
+.growth-column .inventory-toolbar > span { color: #59604f; font-size: 12px; }
+.growth-column .inventory-toolbar b { color: #435941; font-weight: 600; }
+.growth-column .inventory-toolbar .secondary { margin-left: auto; font-size: 12px; padding: 7px 9px; }
+.growth-column .inventory-filter { gap: 5px; margin-bottom: 12px; }
+.growth-column .rarity-legend { flex-wrap: wrap; justify-content: flex-start; gap: 10px; padding: 2px 3px 15px; }
+.growth-column .rarity-legend span { filter: brightness(.62) saturate(.9); }
+.growth-column .item-card { border-left: 3px solid color-mix(in srgb, var(--rarity) 50%, #727154); }
+.growth-column .item-card .card-top { grid-template-columns: 34px minmax(0, 1fr); gap: 9px; }
+.growth-column .item-card .card-icon { width: 34px; height: 39px; }
+.growth-column .item-card .card-icon svg { width: 24px; height: 24px; }
+.growth-column .item-card .card-title h3 { font-family: var(--serif); font-size: 17px; font-weight: 600; line-height: 1.4; }
+.growth-column .worn-tag { grid-column: 2; justify-self: start; padding: 3px 6px; color: #526243; background: #dce2c9; border: 1px solid #b1b99c; border-radius: 0; }
+.growth-column .item-effect { color: #485e43; font-size: 14px; line-height: 1.7; }
+.growth-column .item-compare { color: #7b674d; font-size: 12px; line-height: 1.6; }
+.growth-column .item-compare.better { color: #4f713f; }
+.growth-column .item-actions { gap: 7px; margin-top: 12px; }
+.growth-column .secondary { min-height: 40px; border: 1px solid #99a07e; border-radius: 0; color: #4f6346; background: #eee7d3; }
+.growth-column .item-actions .secondary { padding: 6px 8px; font-size: 12px; }
+.growth-column .secondary:not(:disabled):hover { color: #fff4df; background: #657453; border-color: #586747; }
+.growth-column .item-actions button:disabled { color: #767966; border-color: #bbb9a3; background: #e5e2d3; opacity: 1; }
+.growth-column .text-button { min-height: 40px; color: #84603e; font-size: 12px; }
+.growth-column .item-actions .text-button:disabled { background: transparent; color: #838571; }
+.growth-column .empty-inventory { margin: 5px 0 16px; border: 1px dashed #b2a68a; color: #687252; }
+.growth-column .empty-inventory h3 { color: #455d48; font-family: var(--serif); font-size: 25px; }
+.growth-column .empty-inventory p { color: #59604f; }
+.growth-column .empty-inventory svg { color: #8c7b57; }
+.growth-column .eternal-banner { margin-bottom: 17px; padding: 15px 12px; color: #666276; border: 1px solid #b2a693; border-radius: 0; background: #e7dfd5; font-size: 13px; }
+.growth-column .eternal-banner svg { color: #7f6f7e; }
+.growth-column .eternal-banner strong { color: #554c66; }
+
+.growth-column .growth-footer { padding: 2px 15px 18px; color: #59604f; font-size: 12px; line-height: 1.8; }
+.growth-column .growth-footer svg { color: #94744c; }
+.growth-column .reflection { margin: 0 15px; padding: 20px 2px; border-color: #b7a98d; gap: 14px; }
+.growth-column .reflection .eyebrow { color: #795839; letter-spacing: 1px; }
+.growth-column .reflection p { color: #59604f; font-family: var(--serif); font-size: 15px; line-height: 1.85; }
+.growth-column .laurel { color: #8c8860; font-size: 43px; }
+.growth-column .run-stats { padding: 17px 4px; border-color: #b6a98b; gap: 4px; background: #ded7c4; }
+.growth-column .run-stats > div { min-width: 0; }
+.growth-column .run-stats > div + div { border-color: #b8ad92; }
+.growth-column .run-stats span { color: #59604f; font-size: 11px; }
+.growth-column .run-stats strong { color: #425b51; font-size: 17px; line-height: 1.6; overflow-wrap: anywhere; }
+
+@media (max-width: 1150px) and (min-width: 721px) {
+  .growth-column .growth-panel { padding-right: 8px; padding-left: 8px; }
+  .growth-column .upgrade-card, .growth-column .item-card { padding-right: 13px; padding-left: 13px; }
+  .growth-column .card-top { grid-template-columns: 38px minmax(0, 1fr) auto; gap: 8px; }
+  .growth-column .card-icon { width: 38px; height: 42px; }
+  .growth-column .card-title h3 { font-size: 24px; }
+  .growth-column .tabs button { font-size: 13px; }
+  .growth-column .has-portrait .card-title h3 { font-size: 25px; }
+}
+@media (max-width: 720px) {
+  .growth-column { width: 100%; padding: 6px; border: 1px solid #7d8170; }
+  .growth-column .growth-top { padding-top: 24px; }
+  .growth-column .growth-top h2 { font-size: 36px; }
+  .growth-column .growth-panel { max-height: none; overflow: visible; padding: 18px 10px 0; }
+  .growth-column .tabs button { min-height: 44px; font-size: 14px; }
+  .growth-column .batch-controls button, .growth-column .inventory-filter button { min-height: 40px; }
+  .growth-column .card-description { font-size: 14px; }
+  .growth-column .item-actions .secondary, .growth-column .text-button { min-height: 44px; }
+}
+@media (max-width: 359px) {
+  .growth-column .growth-top { padding-left: 15px; padding-right: 15px; }
+  .growth-column .growth-panel { padding-left: 7px; padding-right: 7px; }
+  .growth-column .upgrade-card, .growth-column .item-card { padding: 17px 12px; }
+  .growth-column .card-top { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 8px; }
+  .growth-column .card-icon { width: 36px; height: 41px; }
+  .growth-column .card-title h3 { font-size: 24px; }
+  .growth-column .tabs { padding: 4px 2px; }
+  .growth-column .tabs button { font-size: 12px; padding-left: 1px; padding-right: 1px; }
+  .growth-column .god-card.has-portrait .card-top { column-gap: 9px; }
+  .growth-column .equipment-slots { gap: 8px; }
+  .growth-column .equipment-slot strong { font-size: 14px; }
+  .growth-column .run-stats strong { font-size: 15px; }
+}
